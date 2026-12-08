@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Upload Song - HarmonyX</title>
+    <style>
+        body {
+            background-color: #121212;
+            color: #ffffff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 3rem;
+        }
+        .upload-container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: #1e1e1e;
+            padding: 2.5rem;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+        }
+        h2 { margin-top: 0; margin-bottom: 2rem; text-align: center; }
+        .form-group { margin-bottom: 1.5rem; }
+        label { display: block; margin-bottom: 0.5rem; color: #b3b3b3; font-size: 0.9rem; }
+        input[type="text"], select, input[type="file"] {
+            width: 100%;
+            padding: 0.75rem;
+            background: #2a2a2a;
+            border: 1px solid #404040;
+            color: white;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+        input[type="file"] { padding: 0.5rem; }
+        button {
+            width: 100%;
+            padding: 1rem;
+            background: #1db954;
+            color: black;
+            border: none;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-top: 1rem;
+            transition: transform 0.1s, background 0.1s;
+        }
+        button:hover { background: #1ed760; transform: scale(1.02); }
+    </style>
+</head>
+<body>
+
+<div class="upload-container">
+    <h2>Upload New Track</h2>
+
+    <form th:action="@{/admin/songs/upload}" method="post" enctype="multipart/form-data">
+
+        <!-- 1. Song Title -->
+        <div class="form-group">
+            <label for="title">Song Title</label>
+            <input type="text" id="title" name="title" placeholder="e.g., Midnight Skyline" required>
+        </div>
+
+        <!-- 2. Artist Name (Replaced dropdown with text input!) -->
+        <div class="form-group">
+            <label for="artistName">Artist Name</label>
+            <input type="text" id="artistName" name="artistName" placeholder="e.g., The Weeknd" required>
+        </div>
+
+        <!-- 3. Cover Art -->
+        <div class="form-group">
+            <label for="coverImage">Cover Art (JPG/PNG)</label>
+            <input type="file" id="coverImage" name="coverImage" accept="image/*" required>
+        </div>
+
+        <!-- 4. Audio File -->
+        <div class="form-group">
+            <label for="audioFile">Audio File (MP3/WAV)</label>
+            <input type="file" id="audioFile" name="audioFile" accept="audio/*" required>
+        </div>
+
+        <button type="submit">Upload Song</button>
+
+    </form>
+</div>
+
+</body>
+</html>

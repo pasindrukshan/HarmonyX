@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Upload Track')}"></head>
+<body>
+<div class="hx-shell">
+    <div th:replace="~{fragments/sidebar :: sidebar('artist-upload')}"></div>
+    <div class="hx-main">
+    <div class="hx-card hx-auth-card">
+        <h4 class="mb-1">Upload music track</h4>
+        <p class="text-white-50 mb-3">UC-02 · goes to the review queue as Pending Approval</p>
+        <form th:action="@{/artist/upload}" th:object="${songUploadForm}" method="post" enctype="multipart/form-data">
+            <div class="mb-3">
+                <label class="form-label">Title</label>
+                <input type="text" th:field="*{title}" class="form-control" required/>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Audio file (mp3)</label>
+                <input type="file" th:field="*{audioFile}" class="form-control" accept="audio/*" required/>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Cover artwork</label>
+                <input type="file" th:field="*{coverImage}" class="form-control" accept="image/*"/>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Language</label>
+                    <input type="text" th:field="*{language}" class="form-control"/>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Album</label>
+                    <select th:field="*{albumId}" class="form-select">
+                        <option value="">Single (no album)</option>
+                        <option th:each="a : ${albums}" th:value="${a.id}" th:text="${a.title}"></option>
+                    </select>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Genre/mood tags</label>
+                <input type="text" th:field="*{tagNames}" class="form-control" placeholder="Pop, Chill"/>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Lyrics</label>
+                <textarea th:field="*{lyrics}" class="form-control" rows="3"></textarea>
+            </div>
+            <div class="form-check mb-3">
+                <input class="form-check-input" type="checkbox" required id="copyright"/>
+                <label class="form-check-label small text-white-50" for="copyright">
+                    I own or am authorized to publish this music.
+                </label>
+            </div>
+            <button type="submit" class="btn btn-hx-primary w-100">Submit for review</button>
+        </form>
+    </div>
+    </div>
+</div>
+<div th:replace="~{fragments/footer :: scripts}"></div>
+</body>
+</html>

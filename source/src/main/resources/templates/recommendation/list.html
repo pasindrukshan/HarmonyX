@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('For You')}"></head>
+<body>
+<div class="hx-shell">
+    <div th:replace="~{fragments/sidebar :: sidebar('recommendations')}"></div>
+    <div class="hx-main">
+    <div class="d-flex align-items-center gap-2 mb-1">
+        <h3 class="mb-0"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="none" class="me-1" style="display:inline-block;vertical-align:-3px;"><path d="M12 2l1.9 5.6L19.5 9l-5.6 1.9L12 16.5l-1.9-5.6L4.5 9l5.6-1.5L12 2z"/></svg> Recommended for you</h3>
+        <span th:if="${aiPowered}" class="hx-badge" style="background:linear-gradient(135deg,#22d3ee,#8b5cf6);color:#fff;">
+            ✨ AI-powered
+        </span>
+    </div>
+    <p class="text-white-50 mb-4">UC-04 · based on your listening history, or trending picks if you're new</p>
+    <div class="row g-3">
+        <div class="col-6 col-md-3" th:each="pick : ${picks}">
+            <div class="hx-song-tile hx-hover hx-card position-relative">
+                <div class="hx-song-cover">
+                    <img th:if="${pick.song.coverImageUrl}" th:src="${pick.song.coverImageUrl}" alt=""/>
+                    <span th:unless="${pick.song.coverImageUrl}">🎵</span>
+                </div>
+                <div class="fw-semibold text-truncate" th:text="${pick.song.title}">Title</div>
+                <div class="small text-white-50 text-truncate" th:text="${pick.song.artist.stageName}">Artist</div>
+                <div th:if="${pick.reason}" class="small mt-1" style="color:#67e8f9;font-style:italic;" th:text="${pick.reason}">reason</div>
+                <a th:href="@{'/songs/' + ${pick.song.id}}" class="stretched-link"></a>
+            </div>
+        </div>
+        <p th:if="${#lists.isEmpty(picks)}" class="text-white-50">Nothing to recommend yet — browse and play a few songs first.</p>
+    </div>
+    </div>
+</div>
+<div th:replace="~{fragments/footer :: scripts}"></div>
+</body>
+</html>

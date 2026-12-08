@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Recommendations Explained</title>
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f6fb; --surface:#ffffff; --surface-2:#eeeef7; --border:#e0e0ee;
+  --text:#16162b; --text-muted:#55556f; --text-faint:#8a8aa3;
+  --accent:#7c3aed; --accent-2:#db2777;
+  --code-bg:#14152b; --code-text:#e8e8f5; --code-border:#2a2b4a;
+  --success:#15803d; --success-bg:#dcfce7; --warning:#b45309; --warning-bg:#fef3c7; --danger:#dc2626; --danger-bg:#fee2e2;
+  --radius:14px; --radius-sm:8px;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --sans: "Inter", system-ui, -apple-system, sans-serif;
+  --display: "Sora", var(--sans);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg:#0f1020; --surface:#171933; --surface-2:#1b1d3d; --border:rgba(255,255,255,.09);
+    --text:#f1f1fb; --text-muted:#a8a9c6; --text-faint:#6f7096;
+    --accent:#a78bfa; --accent-2:#f472b6;
+    --code-bg:#0a0b18; --code-text:#d9daf5; --code-border:rgba(255,255,255,.08);
+    --success:#4ade80; --success-bg:rgba(74,222,128,.14); --warning:#fbbf24; --warning-bg:rgba(251,191,36,.14);
+    --danger:#f87171; --danger-bg:rgba(248,113,113,.14);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg:#0f1020; --surface:#171933; --surface-2:#1b1d3d; --border:rgba(255,255,255,.09);
+  --text:#f1f1fb; --text-muted:#a8a9c6; --text-faint:#6f7096;
+  --accent:#a78bfa; --accent-2:#f472b6;
+  --code-bg:#0a0b18; --code-text:#d9daf5; --code-border:rgba(255,255,255,.08);
+  --success:#4ade80; --success-bg:rgba(74,222,128,.14); --warning:#fbbf24; --warning-bg:rgba(251,191,36,.14);
+  --danger:#f87171; --danger-bg:rgba(248,113,113,.14);
+  color-scheme: dark;
+}
+
+*{box-sizing:border-box;}
+body{
+  margin:0; background:var(--bg); color:var(--text); font-family:var(--sans);
+  font-size:16px; line-height:1.65; -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4{font-family:var(--display); letter-spacing:-0.01em; text-wrap:balance; color:var(--text); margin:0;}
+p{max-width:72ch; margin:0;}
+code, .mono{font-family:var(--mono);}
+a{color:var(--accent);}
+a:hover{color:var(--accent-2);}
+
+.page{ max-width:900px; margin:0 auto; padding:48px clamp(20px,4vw,64px) 96px; }
+
+.eyebrow{
+  font-family:var(--mono); font-size:12px; font-weight:600; letter-spacing:.05em;
+  color:var(--accent); text-transform:uppercase; display:block; margin-bottom:10px;
+}
+.cover{ margin-bottom:48px; padding-bottom:28px; border-bottom:1px solid var(--border); }
+.cover h1{ font-size:clamp(2rem,4vw,2.7rem); margin-bottom:10px; font-weight:800; }
+.cover .sub{ color:var(--text-muted); font-size:1.05rem; max-width:64ch; margin-bottom:22px; }
+.badges{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:22px; }
+.badge{
+  font-family:var(--mono); font-size:12px; padding:5px 11px; border-radius:99px;
+  border:1px solid var(--border); color:var(--text-muted); background:var(--surface);
+}
+.owner-card{
+  display:flex; gap:16px; align-items:center; padding:16px 20px; border-radius:var(--radius);
+  background:var(--surface-2); border:1px solid var(--border);
+}
+.owner-card .mark{ width:38px; height:38px; border-radius:11px; flex:0 0 auto;
+  background:linear-gradient(135deg,#8b5cf6,#ec4899); }
+.owner-card .who{ font-weight:700; font-size:15px; }
+.owner-card .id{ font-family:var(--mono); font-size:12.5px; color:var(--text-muted); }
+.owner-card .role{ font-size:12.5px; color:var(--accent); font-weight:600; margin-top:2px;}
+
+section{ margin-bottom:52px; }
+section h2{ font-size:1.5rem; margin-bottom:6px; display:flex; align-items:center; gap:10px; }
+section h2 .num{ font-family:var(--mono); color:var(--text-faint); font-weight:600; font-size:0.8em; }
+section > .lede{ color:var(--text-muted); margin-bottom:20px; max-width:72ch; }
+h3{ font-size:1.12rem; margin:28px 0 10px; }
+h4{ font-size:0.95rem; margin:18px 0 8px; }
+
+table{ width:100%; border-collapse:collapse; font-size:13.5px; }
+th, td{ text-align:left; padding:9px 12px; border-bottom:1px solid var(--border); vertical-align:top; }
+th{ font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--text-faint); font-weight:700; }
+.tbl-wrap{ overflow-x:auto; border:1px solid var(--border); border-radius:var(--radius); margin:14px 0 22px; }
+.tbl-wrap table{ margin:0; }
+.tbl-wrap th:first-child, .tbl-wrap td:first-child{ padding-left:16px; }
+
+pre{
+  background:var(--code-bg); color:var(--code-text); border:1px solid var(--code-border);
+  border-radius:var(--radius); padding:14px 16px; overflow-x:auto; font-size:12.5px; line-height:1.6;
+  margin:12px 0 20px;
+}
+pre code{ font-family:var(--mono); }
+.tok-kw{color:#c792ea;} .tok-str{color:#a6e3a1;} .tok-com{color:#7a7a99;} .tok-fn{color:#82aaff;} .tok-num{color:#f78c6c;}
+
+.callout{ padding:14px 16px; border-radius:var(--radius); border:1px solid var(--border); background:var(--surface); margin:18px 0; border-left:3px solid var(--accent); }
+.callout.warn{ border-left-color:var(--warning); }
+.callout.danger{ border-left-color:var(--danger); }
+.callout p{ font-size:14px; color:var(--text-muted); max-width:none; }
+.callout p b{ color:var(--text); }
+.callout p + p{ margin-top:8px; }
+
+.grid-2{ display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:16px 0 22px; }
+.path-card{ padding:16px 18px; border-radius:var(--radius); border:1px solid var(--border); background:var(--surface); }
+.path-card h4{ margin-top:0; display:flex; align-items:center; gap:8px; }
+.path-card .dot{ width:10px; height:10px; border-radius:99px; flex:0 0 auto; }
+.path-card.heuristic .dot{ background:#2563eb; }
+.path-card.ai .dot{ background:var(--accent); }
+.path-card ul{ margin:10px 0 0; padding-left:18px; font-size:13.5px; color:var(--text-muted); }
+.path-card li{ margin-bottom:4px; }
+
+figure{ margin:20px 0 8px; }
+figure svg{ max-width:100%; height:auto; display:block; }
+figcaption{ font-size:12.5px; color:var(--text-faint); margin-top:8px; }
+.diagram-frame{ border:1px solid var(--border); border-radius:var(--radius); padding:20px; background:var(--surface); overflow-x:auto; }
+
+.pill-status{ display:inline-block; padding:2px 9px; border-radius:99px; font-size:11px; font-weight:700; font-family:var(--mono); }
+.pill-yours{ background:rgba(124,58,237,.12); color:var(--accent); }
+
+.steps{ counter-reset:step; list-style:none; padding:0; margin:14px 0 0; }
+.steps li{ counter-increment:step; position:relative; padding-left:38px; margin-bottom:16px; font-size:14px; }
+.steps li::before{
+  content:counter(step); position:absolute; left:0; top:0; width:26px; height:26px; border-radius:99px;
+  background:var(--accent); color:#fff; font-family:var(--mono); font-weight:700; font-size:12px;
+  display:flex; align-items:center; justify-content:center;
+}
+.steps b{ color:var(--text); }
+.steps .detail{ color:var(--text-muted); display:block; margin-top:2px; }
+
+hr.sep{ border:none; border-top:1px solid var(--border); margin:44px 0; }
+
+@media print {
+  :root{ --bg:#ffffff; --surface:#ffffff; }
+  body{ font-size:12px; }
+  a{ color:inherit; text-decoration:underline; }
+  .path-card, .tbl-wrap, pre, .diagram-frame, .callout{ break-inside:avoid; }
+  section{ break-inside:avoid-page; }
+}
+@media (max-width:700px){
+  .grid-2{ grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <div class="cover">
+    <span class="eyebrow">HarmonyX &middot; SE2030 Software Engineering &middot; Group MLB-WEB3G-05</span>
+    <h1>AI Recommendations, Explained</h1>
+    <p class="sub">How the optional AI-powered recommendation path actually works, end to end: what calls what,
+      what data leaves the server, how it fails safely, and why it's built the way it is. Written to be read
+      alongside the source in <code class="mono">src/main/java/com/harmonyx/recommendation/</code>.</p>
+    <div class="badges">
+      <span class="badge">RecommendationService</span>
+      <span class="badge">AiRecommendationService</span>
+      <span class="badge">Anthropic Messages API</span>
+      <span class="badge">Off by default</span>
+      <span class="badge">Graceful fallback</span>
+    </div>
+    <div class="owner-card">
+      <div class="mark"></div>
+      <div>
+        <div class="who">Part of PBI-04 / UC-04 — Premathilaka I D T P <span class="id">IT25104091</span></div>
+        <div class="role">Recommendation Engine, Behaviour Tracking, Artist Analytics Dashboard</div>
+      </div>
+    </div>
+  </div>
+
+  <section id="two-paths">
+    <h2><span class="num">01</span>Two recommendation paths, one entry point</h2>
+    <p class="lede">HarmonyX has always had a working recommendation engine — a tag-overlap heuristic, no external
+      calls, no cost, instant. The "AI" part is a second, <i>optional</i> path that can replace it. Both are real
+      code, both are maintained; which one runs is a single property.</p>
+
+    <div class="grid-2">
+      <div class="path-card heuristic">
+        <h4><span class="dot"></span>Heuristic (default)</h4>
+        <p style="font-size:13.5px;color:var(--text-muted);">Pure Java, runs in-process, zero latency cost.</p>
+        <ul>
+          <li>Ranks songs by how many tags they share with your last 20 plays</li>
+          <li>New listener → falls back to trending by play count</li>
+          <li>Always available, never fails, never costs anything</li>
+        </ul>
+      </div>
+      <div class="path-card ai">
+        <h4><span class="dot"></span>AI-powered (optional)</h4>
+        <p style="font-size:13.5px;color:var(--text-muted);">One HTTP call to Claude per page load, when enabled.</p>
+        <ul>
+          <li>Sends listening history + the full candidate catalog as text</li>
+          <li>Claude picks up to 10 tracks and writes a one-line reason for each</li>
+          <li>Needs <code class="mono">harmonyx.recommendations.mode=ai</code> + an API key, or it's simply not used</li>
+        </ul>
+      </div>
+    </div>
+
+    <p>The switch lives in one method — <code class="mono">RecommendationService.personalizedRecommendations()</code>
+      — which is the only thing <code class="mono">RecommendationController</code> calls. Neither the controller
+      nor the template needs to know which path actually ran; they just render whatever list comes back, with the
+      "✨ AI-powered" badge appearing only when a result actually carries a reason string.</p>
+  </section>
+
+  <section id="decision">
+    <h2><span class="num">02</span>The decision: which path runs?</h2>
+    <p class="lede">Three conditions have to line up for the AI path to even be attempted, and a try/catch around
+      the whole thing means a failure at any later point silently lands back on the heuristic.</p>
+
+    <figure>
+      <div class="diagram-frame">
+        <svg viewBox="0 0 820 420" role="img" aria-label="Decision flow: personalizedRecommendations checks if mode is ai and an API key is configured; if not, it goes straight to the heuristic. If both are true, it tries the AI call; on success it returns the AI picks, and on any exception it logs a warning and falls through to the same heuristic path." style="color:var(--text-muted)">
+          <defs>
+            <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0 0 L10 5 L0 10 z" fill="currentColor"/>
+            </marker>
+          </defs>
+
+          <!-- entry -->
+          <rect x="320" y="10" width="180" height="46" rx="10" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <text x="410" y="38" text-anchor="middle" font-size="12.5" fill="var(--text)">GET /recommendations</text>
+          <line x1="410" y1="56" x2="410" y2="82" stroke="currentColor" stroke-width="1.5" marker-end="url(#arr)"/>
+
+          <!-- decision 1 -->
+          <rect x="300" y="84" width="220" height="56" rx="10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2 3"/>
+          <text x="410" y="108" text-anchor="middle" font-size="12">mode == "ai" AND</text>
+          <text x="410" y="124" text-anchor="middle" font-size="12">aiService.isConfigured()?</text>
+
+          <!-- No branch -> heuristic (left) -->
+          <line x1="300" y1="112" x2="160" y2="112" stroke="currentColor" stroke-width="1.5" marker-end="url(#arr)"/>
+          <text x="230" y="102" text-anchor="middle" font-size="11">no</text>
+
+          <!-- Yes branch -> try AI (down) -->
+          <line x1="410" y1="140" x2="410" y2="168" stroke="currentColor" stroke-width="1.5" marker-end="url(#arr)"/>
+          <text x="440" y="158" text-anchor="middle" font-size="11">yes</text>
+
+          <!-- try block -->
+          <rect x="300" y="170" width="220" height="56" rx="10" fill="rgba(124,58,237,.08)" stroke="var(--accent)" stroke-width="1.5"/>
+          <text x="410" y="194" text-anchor="middle" font-size="12" fill="var(--text)">try: aiService.recommend(</text>
+          <text x="410" y="210" text-anchor="middle" font-size="12" fill="var(--text)">listener, history )</text>
+
+          <!-- success -->
+          <line x1="410" y1="226" x2="410" y2="252" stroke="currentColor" stroke-width="1.5" marker-end="url(#arr)"/>
+          <text x="455" y="242" text-anchor="middle" font-size="11">picks non-empty</text>
+          <rect x="300" y="254" width="220" height="46" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+          <text x="410" y="282" text-anchor="middle" font-size="12" font-weight="600" fill="#166534">return AI picks + reasons</text>
+
+          <!-- exception path -->
+          <path d="M 300 198 C 180 198, 160 240, 160 280" fill="none" stroke="currentColor" stroke-width="1.3" stroke-dasharray="3 3" marker-end="url(#arr)"/>
+          <text x="120" y="230" text-anchor="middle" font-size="11">catch (Exception)</text>
+          <text x="120" y="244" text-anchor="middle" font-size="10" fill="var(--text-faint)">missing key / timeout /</text>
+          <text x="120" y="257" text-anchor="middle" font-size="10" fill="var(--text-faint)">bad JSON — log.warn(...)</text>
+
+          <!-- heuristic box (left column, receives both "no" and "catch") -->
+          <rect x="30" y="282" width="220" height="56" rx="10" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+          <text x="140" y="306" text-anchor="middle" font-size="12" font-weight="600" fill="#1e3a8a">recommendationsFor(listener)</text>
+          <text x="140" y="322" text-anchor="middle" font-size="11" fill="#1e3a8a">tag-overlap heuristic</text>
+
+          <line x1="160" y1="140" x2="140" y2="280" stroke="currentColor" stroke-width="1.5" marker-end="url(#arr)"/>
+
+          <line x1="140" y1="338" x2="140" y2="364" stroke="currentColor" stroke-width="1.5" marker-end="url(#arr)"/>
+          <rect x="30" y="366" width="220" height="40" rx="10" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <text x="140" y="390" text-anchor="middle" font-size="12" fill="var(--text)">return heuristic picks (no reason)</text>
+        </svg>
+      </div>
+      <figcaption>Fig. 1 — Every way through this method ends at a return statement; nothing propagates an
+        exception up to the controller. The AI path and the heuristic path converge back into the same
+        <code class="mono">List&lt;RecommendedSong&gt;</code> shape.</figcaption>
+    </figure>
+
+    <pre><code><span class="tok-kw">public</span> List&lt;RecommendedSong&gt; <span class="tok-fn">personalizedRecommendations</span>(User listener) {
+    <span class="tok-kw">if</span> (<span class="tok-str">"ai"</span>.equalsIgnoreCase(recommendationsMode) &amp;&amp; aiRecommendationService.isConfigured()) {
+        <span class="tok-kw">try</span> {
+            List&lt;PlayHistory&gt; history = playHistoryRepository.findTop20ByListenerOrderByPlayedAtDesc(listener);
+            List&lt;RecommendedSong&gt; aiPicks = aiRecommendationService.recommend(listener, history);
+            <span class="tok-kw">if</span> (!aiPicks.isEmpty()) {
+                <span class="tok-kw">return</span> aiPicks;
+            }
+        } <span class="tok-kw">catch</span> (Exception e) {
+            log.warn(<span class="tok-str">"AI recommendations failed for listener {}, falling back to heuristic: {}"</span>,
+                    listener.getId(), e.getMessage());
+        }
+    }
+    <span class="tok-kw">return</span> recommendationsFor(listener).stream().map(RecommendedSong::heuristic).toList();
+}</code></pre>
+
+    <div class="callout">
+      <p><b>Why <code class="mono">catch (Exception e)</code> this broadly?</b> Deliberately wide. A narrower catch
+        (say, just <code class="mono">IOException</code>) would miss a malformed-JSON
+        <code class="mono">RuntimeException</code> from the response parser, or an
+        <code class="mono">IllegalStateException</code> from a missing key — and any one of those escaping would
+        turn into a 500 error page for the listener instead of a slightly-less-personalized but working page. The
+        trade-off: a real bug inside the AI path fails silently into the log rather than loudly in a browser.
+        That's the right trade-off for a feature that's explicitly optional.</p>
+    </div>
+  </section>
+
+  <section id="ai-call">
+    <h2><span class="num">03</span>Inside the AI call</h2>
+    <p class="lede"><code class="mono">AiRecommendationService</code> does four things in order: build a prompt,
+      call the Anthropic API, get text back, parse that text into real <code class="mono">Song</code> objects.</p>
+
+    <h3>1. Guard: is it even configured?</h3>
+    <pre><code><span class="tok-an">@Value</span>(<span class="tok-str">"${harmonyx.ai.api-key:}"</span>)
+<span class="tok-kw">private</span> String apiKey;
+
+<span class="tok-kw">public boolean</span> <span class="tok-fn">isConfigured</span>() {
+    <span class="tok-kw">return</span> apiKey != <span class="tok-kw">null</span> &amp;&amp; !apiKey.isBlank();
+}</code></pre>
+    <p style="font-size:14px;">This is checked <i>before</i> <code class="mono">recommend()</code> is even called
+      (back in <code class="mono">personalizedRecommendations()</code>), so an unconfigured server never attempts
+      the network call at all — not "tries and fails," genuinely skips it.</p>
+
+    <h3>2. Build the prompt</h3>
+    <p style="font-size:14px;">Two shapes depending on whether the listener has any play history, matching UC-04's
+      own main flow (tag-matching) and its A1 alternative flow (new listener → trending/diverse starter set) —
+      except now a language model is doing the matching instead of a tag-overlap count:</p>
+    <pre><code><span class="tok-kw">private</span> String <span class="tok-fn">buildPrompt</span>(User listener, List&lt;PlayHistory&gt; recentHistory, List&lt;Song&gt; catalog) {
+    StringBuilder sb = <span class="tok-kw">new</span> StringBuilder();
+    <span class="tok-kw">if</span> (recentHistory.isEmpty()) {
+        sb.append(<span class="tok-str">"This listener has no play history yet. Recommend a well-rounded, "</span>)
+          .append(<span class="tok-str">"appealing starter set from the candidates below.\n\n"</span>);
+    } <span class="tok-kw">else</span> {
+        sb.append(<span class="tok-str">"This listener recently played:\n"</span>);
+        <span class="tok-kw">for</span> (PlayHistory h : recentHistory) {
+            sb.append(<span class="tok-str">"- \""</span>).append(h.getSong().getTitle()).append(<span class="tok-str">"\" by "</span>)
+              .append(h.getSong().getArtist().getStageName())
+              .append(<span class="tok-str">" ["</span>).append(tagNames(h.getSong())).append(<span class="tok-str">"]\n"</span>);
+        }
+        sb.append(<span class="tok-str">"\nRecommend tracks from the candidates below..."</span>);
+    }
+    sb.append(<span class="tok-str">"Candidate songs (songId | title | artist | language | tags):\n"</span>);
+    <span class="tok-kw">for</span> (Song s : catalog) { <span class="tok-com">/* one line per song */</span> }
+    <span class="tok-kw">return</span> sb.toString();
+}</code></pre>
+
+    <div class="callout">
+      <p><b>What's sent, and what deliberately isn't:</b> song titles, stage names, languages, genre/mood tags,
+        and the listener's own recent play history — all content the listener and artists already made public on
+        the platform. <b>Not sent:</b> audio files, email addresses, passwords, or any other user's data. The
+        candidate list is built from <code class="mono">SongRepository.findByStatus(APPROVED)</code> only, so
+        pending/rejected tracks never leave the server either.</p>
+    </div>
+
+    <h3>3. Call the Anthropic Messages API</h3>
+    <pre><code>String requestBody = toJson(Map.of(
+    <span class="tok-str">"model"</span>, model,                      <span class="tok-com">// "claude-sonnet-5" by default</span>
+    <span class="tok-str">"max_tokens"</span>, <span class="tok-num">1024</span>,
+    <span class="tok-str">"system"</span>, <span class="tok-str">"...reply with ONLY a JSON array, no prose, no markdown fences..."</span>,
+    <span class="tok-str">"messages"</span>, List.of(Map.of(<span class="tok-str">"role"</span>, <span class="tok-str">"user"</span>, <span class="tok-str">"content"</span>, prompt))
+));
+
+String responseBody = restClient.post()
+    .uri(<span class="tok-str">"https://api.anthropic.com/v1/messages"</span>)
+    .header(<span class="tok-str">"x-api-key"</span>, apiKey)
+    .header(<span class="tok-str">"anthropic-version"</span>, <span class="tok-str">"2023-06-01"</span>)
+    .header(<span class="tok-str">"content-type"</span>, <span class="tok-str">"application/json"</span>)
+    .body(requestBody)
+    .retrieve()
+    .body(String.class);</code></pre>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Detail</th><th>Value / why</th></tr></thead>
+        <tbody>
+          <tr><td>HTTP client</td><td><code class="mono">Spring's RestClient</code> — modern, synchronous, fits one-shot request/response better than WebClient's reactive API for this use case</td></tr>
+          <tr><td>Timeouts</td><td>10s connect / 20s read, set explicitly on a <code class="mono">SimpleClientHttpRequestFactory</code> — a hung request must not hold the page open indefinitely</td></tr>
+          <tr><td>Auth</td><td><code class="mono">x-api-key</code> header — the key never appears in a URL, query string, or log line</td></tr>
+          <tr><td><code class="mono">system</code> prompt</td><td>Instructs strict JSON-only output; see step 4 for why the parser doesn't just trust that</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>4. Parse the reply back into real songs</h3>
+    <pre><code><span class="tok-kw">private</span> List&lt;RecommendedSong&gt; <span class="tok-fn">parsePicks</span>(String anthropicResponseJson, List&lt;Song&gt; catalog) {
+    <span class="tok-kw">try</span> {
+        JsonNode root = objectMapper.readTree(anthropicResponseJson);
+        String text = root.path(<span class="tok-str">"content"</span>).path(<span class="tok-num">0</span>).path(<span class="tok-str">"text"</span>).asText(<span class="tok-str">""</span>);
+        String jsonArray = text.substring(text.indexOf(<span class="tok-str">'['</span>), text.lastIndexOf(<span class="tok-str">']'</span>) + <span class="tok-num">1</span>);
+
+        Map&lt;Long, Song&gt; byId = catalog.stream().collect(Collectors.toMap(Song::getId, s -&gt; s));
+        JsonNode picks = objectMapper.readTree(jsonArray);
+        List&lt;RecommendedSong&gt; result = <span class="tok-kw">new</span> ArrayList&lt;&gt;();
+        <span class="tok-kw">for</span> (JsonNode pick : picks) {
+            Song song = byId.get(pick.path(<span class="tok-str">"songId"</span>).asLong());
+            <span class="tok-kw">if</span> (song != <span class="tok-kw">null</span>) {
+                result.add(<span class="tok-kw">new</span> RecommendedSong(song, pick.path(<span class="tok-str">"reason"</span>).asText(<span class="tok-kw">null</span>)));
+            }
+        }
+        <span class="tok-kw">return</span> result;
+    } <span class="tok-kw">catch</span> (Exception e) {
+        <span class="tok-kw">throw new</span> IllegalStateException(<span class="tok-str">"Could not parse AI recommendation response"</span>, e);
+    }
+}</code></pre>
+    <div class="callout warn">
+      <p><b>Two defensive details worth understanding, not just reading past:</b></p>
+      <p><b>1. The envelope, then the payload.</b> The Anthropic API wraps the model's actual answer inside a
+        response envelope (<code class="mono">{"content":[{"type":"text","text":"...the model's actual reply..."}]}</code>).
+        <code class="mono">parsePicks</code> first reads that envelope, then re-parses the inner <code class="mono">text</code>
+        field as its own, second piece of JSON — because that's a model-generated string, not a structured API field.</p>
+      <p><b>2. <code class="mono">indexOf('[')</code> / <code class="mono">lastIndexOf(']')</code> isn't optimism,
+        it's insurance.</b> The system prompt asks for "ONLY a JSON array, no prose" — language models follow that
+        instruction well but not with 100% reliability; a stray "Here are my picks:" or a wrapping
+        <code class="mono">```json</code> fence is a realistic failure mode. Slicing from the first
+        <code class="mono">[</code> to the last <code class="mono">]</code> strips exactly that kind of wrapper
+        without needing a brittle exact-match. If the model's reply doesn't contain a well-formed array at all,
+        this throws — which is caught by <code class="mono">personalizedRecommendations()</code>'s try/catch and
+        falls back to the heuristic, same as any other failure.</p>
+    </div>
+
+    <h4>Mapping back to real entities, not trusting the model's data</h4>
+    <p style="font-size:14px;">Claude never returns a <code class="mono">Song</code> object — it can't, it only
+      sees text. It returns a <code class="mono">songId</code> integer and a reason string. The code looks that id
+      up in <code class="mono">catalog</code> (the same list that was sent as candidates) via
+      <code class="mono">byId.get(...)</code>, and silently skips anything that doesn't match. This means a
+      hallucinated or out-of-range id just disappears from the results instead of crashing the page — the model
+      is treated as a ranker over <i>known</i> data, never as a source of new facts.</p>
+  </section>
+
+  <section id="flow">
+    <h2><span class="num">04</span>The full request, start to finish</h2>
+    <figure>
+      <div class="diagram-frame">
+        <svg viewBox="0 0 900 260" role="img" aria-label="A browser requests /recommendations; the controller asks RecommendationService for personalized recommendations; the service calls AiRecommendationService, which builds a prompt and posts it to the Anthropic Messages API; the response is parsed back into RecommendedSong objects and returned up through the same chain to the Thymeleaf template, which renders song tiles with an AI-powered badge and each song's reason." style="color:var(--text-muted)">
+          <defs>
+            <marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0 0 L10 5 L0 10 z" fill="currentColor"/>
+            </marker>
+          </defs>
+          <g font-size="11.5">
+            <text x="60" y="20" text-anchor="middle" fill="var(--text)">Browser</text>
+            <text x="230" y="20" text-anchor="middle" fill="var(--text)">Recommendation</text>
+            <text x="230" y="33" text-anchor="middle" fill="var(--text)">Controller</text>
+            <text x="420" y="20" text-anchor="middle" fill="var(--text)">Recommendation</text>
+            <text x="420" y="33" text-anchor="middle" fill="var(--text)">Service</text>
+            <text x="610" y="20" text-anchor="middle" fill="var(--accent)">AiRecommendation</text>
+            <text x="610" y="33" text-anchor="middle" fill="var(--accent)">Service</text>
+            <text x="820" y="20" text-anchor="middle" fill="var(--text)">Anthropic</text>
+            <text x="820" y="33" text-anchor="middle" fill="var(--text)">API</text>
+          </g>
+          <line x1="60" y1="42" x2="60" y2="250" stroke="currentColor" stroke-width="1" stroke-dasharray="3 4"/>
+          <line x1="230" y1="42" x2="230" y2="250" stroke="currentColor" stroke-width="1" stroke-dasharray="3 4"/>
+          <line x1="420" y1="42" x2="420" y2="250" stroke="currentColor" stroke-width="1" stroke-dasharray="3 4"/>
+          <line x1="610" y1="42" x2="610" y2="250" stroke="currentColor" stroke-width="1" stroke-dasharray="3 4"/>
+          <line x1="820" y1="42" x2="820" y2="250" stroke="currentColor" stroke-width="1" stroke-dasharray="3 4"/>
+
+          <line x1="60" y1="60" x2="224" y2="60" stroke="currentColor" marker-end="url(#arr2)"/>
+          <text x="145" y="54" text-anchor="middle" font-size="10.5">GET /recommendations</text>
+
+          <line x1="230" y1="78" x2="414" y2="78" stroke="currentColor" marker-end="url(#arr2)"/>
+          <text x="322" y="72" text-anchor="middle" font-size="10.5">personalizedRecommendations(listener)</text>
+
+          <line x1="420" y1="96" x2="604" y2="96" stroke="currentColor" marker-end="url(#arr2)"/>
+          <text x="512" y="90" text-anchor="middle" font-size="10.5">recommend(listener, history)</text>
+
+          <line x1="610" y1="114" x2="814" y2="114" stroke="currentColor" marker-end="url(#arr2)"/>
+          <text x="712" y="108" text-anchor="middle" font-size="10.5">POST /v1/messages</text>
+
+          <line x1="820" y1="132" x2="616" y2="132" stroke="currentColor" marker-end="url(#arr2)"/>
+          <text x="712" y="126" text-anchor="middle" font-size="10.5">{"content":[{"text":"[...]"}]}</text>
+
+          <rect x="560" y="144" width="100" height="24" rx="5" fill="rgba(124,58,237,.1)" stroke="var(--accent)" stroke-width="1"/>
+          <text x="610" y="160" text-anchor="middle" font-size="10" fill="var(--text)">parsePicks()</text>
+
+          <line x1="610" y1="168" x2="426" y2="168" stroke="currentColor" marker-end="url(#arr2)"/>
+          <text x="512" y="182" text-anchor="middle" font-size="10.5">List&lt;RecommendedSong&gt;</text>
+
+          <line x1="420" y1="196" x2="236" y2="196" stroke="currentColor" marker-end="url(#arr2)"/>
+          <text x="322" y="210" text-anchor="middle" font-size="10.5">picks (song + reason)</text>
+
+          <line x1="230" y1="224" x2="66" y2="224" stroke="currentColor" marker-end="url(#arr2)"/>
+          <text x="145" y="238" text-anchor="middle" font-size="10.5">rendered page, "✨ AI-powered" badge</text>
+        </svg>
+      </div>
+      <figcaption>Fig. 2 — One page load, one outbound HTTP call. If any hop on the right half of this diagram
+        fails, the response never reaches the template — the earlier try/catch in Fig. 1 intercepts it and the
+        heuristic answers instead, invisibly to the browser.</figcaption>
+    </figure>
+  </section>
+
+  <section id="config">
+    <h2><span class="num">05</span>Turning it on</h2>
+    <p class="lede">Three properties, same pattern the mail module already uses
+      (<code class="mono">harmonyx.mail.mode=log|smtp</code>) — environment-variable-backed, safe defaults, one
+      place to flip.</p>
+    <pre><code><span class="tok-com"># application.properties</span>
+harmonyx.recommendations.mode=${RECOMMENDATIONS_MODE:heuristic}
+harmonyx.ai.api-key=${ANTHROPIC_API_KEY:}
+harmonyx.ai.model=${ANTHROPIC_MODEL:claude-sonnet-5}</code></pre>
+    <p style="font-size:14px;">To actually enable it on the running server:</p>
+    <ol class="steps">
+      <li><b>Get an API key</b> from <span class="mono">console.anthropic.com</span>.
+        <span class="detail">This is a billed, external service — each recommendations page load with AI mode on makes one API call.</span></li>
+      <li><b>Set two environment variables</b> for the <code class="mono">harmonyx</code> systemd service.
+        <span class="detail"><code class="mono">Environment="ANTHROPIC_API_KEY=sk-ant-..."</code> and
+          <code class="mono">Environment="RECOMMENDATIONS_MODE=ai"</code> in the unit file, or an
+          <code class="mono">EnvironmentFile=</code>.</span></li>
+      <li><b>Restart the service</b> — <code class="mono">sudo systemctl daemon-reload &amp;&amp; sudo systemctl restart harmonyx</code>.
+        <span class="detail">No code change, no rebuild needed to flip this on or off.</span></li>
+      <li><b>Log in as a listener and visit <code class="mono">/recommendations</code>.</b>
+        <span class="detail">Look for the "✨ AI-powered" badge and the italic reason under each track.</span></li>
+    </ol>
+    <div class="callout warn">
+      <p><b>Left off by default on purpose.</b> This is a real, billed, external dependency with nondeterministic
+        latency — not something that should silently start costing money or slowing down a page just because the
+        code exists. "Available and ready, optional until explicitly turned on" was the brief, and the
+        <code class="mono">mode</code> property plus the try/catch fallback is what delivers that.</p>
+    </div>
+  </section>
+
+  <section id="pattern" style="margin-bottom:0;">
+    <h2><span class="num">06</span>Why this shape, specifically</h2>
+    <p class="lede">Two design decisions worth being able to explain if asked in a demo or a viva.</p>
+    <h3>It mirrors a pattern already in the codebase</h3>
+    <p style="font-size:14px;">This is the same shape as <code class="mono">mail/EmailService</code>: a
+      default implementation that always works with zero setup (<code class="mono">LoggingEmailService</code> /
+      the tag-overlap heuristic) and an optional real implementation gated by one property
+      (<code class="mono">SmtpEmailService</code> / <code class="mono">AiRecommendationService</code>). Reusing a
+      pattern the rest of the team can already recognize is a deliberate consistency choice, not a coincidence.</p>
+    <h3>Failure is a return value, not an exception that reaches the user</h3>
+    <p style="font-size:14px;">Every external dependency (a paid API, a network call) will fail sometimes — a
+      timeout, a rate limit, an outage. The question isn't whether that happens, it's what the listener sees when
+      it does. Here, the answer is: the same page they'd have seen anyway, just using the heuristic instead. That
+      resilience is what makes it safe to leave this wired into a live student-project deployment at all.</p>
+  </section>
+
+</div>
+</body>
+</html>

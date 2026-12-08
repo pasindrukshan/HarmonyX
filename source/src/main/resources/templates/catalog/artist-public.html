@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(${artist.stageName})}"></head>
+<body>
+<nav th:replace="~{fragments/navbar :: navbar}"></nav>
+<div class="container py-4">
+    <div class="hx-card mb-4">
+        <h2 th:text="${artist.stageName}">Stage name</h2>
+        <p class="text-white-50" th:text="${artist.bio}">Bio</p>
+    </div>
+    <h5 class="mb-3">Tracks</h5>
+    <div class="row g-3">
+        <div class="col-6 col-md-3" th:each="song : ${songs}">
+            <div class="hx-song-tile hx-hover hx-card position-relative">
+                <div class="hx-song-cover">
+                    <img th:if="${song.coverImageUrl}" th:src="${song.coverImageUrl}" alt=""/>
+                    <span th:unless="${song.coverImageUrl}">🎵</span>
+                </div>
+                <div class="fw-semibold text-truncate" th:text="${song.title}">Title</div>
+                <a th:href="@{'/songs/' + ${song.id}}" class="stretched-link"></a>
+            </div>
+        </div>
+        <p th:if="${#lists.isEmpty(songs)}" class="text-white-50">No published tracks yet.</p>
+    </div>
+</div>
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

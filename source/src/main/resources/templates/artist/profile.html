@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Artist Profile')}"></head>
+<body>
+<div class="hx-shell">
+    <div th:replace="~{fragments/sidebar :: sidebar('artist-profile')}"></div>
+    <div class="hx-main">
+        <div class="hx-card hx-auth-card">
+            <h4 class="mb-1">Artist profile</h4>
+            <p class="text-white-50 mb-3">PBI-05 · submit or update your verification request</p>
+            <div th:if="${saved}" class="alert alert-hx-success py-2">Saved. An admin will review your verification request.</div>
+            <div th:if="${existing}" class="alert alert-hx-error py-2" style="background:rgba(139,92,246,0.12);color:#c4b5fd;border-color:rgba(139,92,246,0.3);">
+                Current status: <strong th:text="${existing.verificationStatus}"></strong>
+            </div>
+            <form th:action="@{/artist/profile}" th:object="${artistProfileForm}" method="post">
+                <div class="mb-3">
+                    <label class="form-label">Stage name</label>
+                    <input type="text" th:field="*{stageName}" class="form-control" required/>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Bio</label>
+                    <textarea th:field="*{bio}" class="form-control" rows="4"></textarea>
+                </div>
+                <button type="submit" class="btn btn-hx-primary w-100">Save profile</button>
+            </form>
+        </div>
+    </div>
+</div>
+<div th:replace="~{fragments/footer :: scripts}"></div>
+</body>
+</html>

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Notifications')}"></head>
+<body>
+<div class="hx-shell">
+    <div th:replace="~{fragments/sidebar :: sidebar('notifications')}"></div>
+    <div class="hx-main">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="mb-0">Notifications</h3>
+        <form th:action="@{/notifications/mark-read}" method="post">
+            <button class="btn btn-hx-outline btn-sm">Mark all read</button>
+        </form>
+    </div>
+    <div class="hx-card">
+        <div th:each="n, iter : ${notifications}" class="d-flex justify-content-between align-items-start py-2"
+             th:style="${!iter.last} ? 'border-bottom:1px solid var(--hx-border);' : ''">
+            <div>
+                <p class="mb-1" th:text="${n.message}" th:classappend="${!n.read} ? 'fw-semibold' : ''">message</p>
+                <a th:if="${n.link}" th:href="${n.link}" class="small">View</a>
+            </div>
+            <span class="hx-badge" th:classappend="${n.read} ? 'hx-badge-role' : 'hx-badge-pending'"
+                  th:text="${n.read} ? 'Read' : 'New'"></span>
+        </div>
+        <p th:if="${#lists.isEmpty(notifications)}" class="text-white-50 mb-0">No notifications yet.</p>
+    </div>
+    </div>
+</div>
+<div th:replace="~{fragments/footer :: scripts}"></div>
+</body>
+</html>

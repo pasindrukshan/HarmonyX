@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Ad Campaigns')}"></head>
+<body>
+<div class="hx-shell">
+    <div th:replace="~{fragments/sidebar :: sidebar('admin-campaigns')}"></div>
+    <div class="hx-main">
+    <h3 class="mb-4">Ad Campaigns <span class="small text-white-50">— PBI-18</span></h3>
+    <div class="hx-card">
+        <table class="table hx-table align-middle mb-0">
+            <thead><tr><th>Campaign</th><th>Advertiser</th><th>Genre</th><th>Budget</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+            <tbody>
+            <tr th:each="c : ${campaigns}">
+                <td th:text="${c.name}">name</td>
+                <td th:text="${c.advertiser.email}">advertiser</td>
+                <td th:text="${c.targetGenre != null ? c.targetGenre.name : 'Any'}">genre</td>
+                <td th:text="${c.budget}">budget</td>
+                <td><span class="hx-badge" th:classappend="'hx-badge-' + ${#strings.toLowerCase(c.status)}" th:text="${c.status}"></span></td>
+                <td class="text-end">
+                    <form th:if="${c.status.name() == 'PENDING'}" th:action="@{'/admin/campaigns/' + ${c.id} + '/approve'}" method="post" class="d-inline">
+                        <button class="btn btn-sm btn-hx-outline">Approve</button>
+                    </form>
+                    <form th:if="${c.status.name() == 'PENDING'}" th:action="@{'/admin/campaigns/' + ${c.id} + '/reject'}" method="post" class="d-inline">
+                        <button class="btn btn-sm btn-outline-danger">Reject</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    </div>
+</div>
+<div th:replace="~{fragments/footer :: scripts}"></div>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('System Reports')}"></head>
+<body>
+<div class="hx-shell">
+    <div th:replace="~{fragments/sidebar :: sidebar('admin-reports')}"></div>
+    <div class="hx-main">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="mb-0">System-wide Reports <span class="small text-white-50">— PBI-11</span></h3>
+        <a href="/admin/reports/export.csv" class="btn btn-hx-outline btn-sm"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="me-1"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 19h16"/></svg> Export CSV</a>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="hx-card hx-stat"><div class="value" th:text="${report.totalUsers}">0</div><div class="label">Total users</div></div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="hx-card hx-stat"><div class="value" th:text="${report.totalSongs}">0</div><div class="label">Total songs</div></div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="hx-card hx-stat"><div class="value" th:text="${report.pendingApprovalSongs}">0</div><div class="label">Pending review</div></div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="hx-card hx-stat"><div class="value" th:text="${report.totalPlaysAcrossCatalog}">0</div><div class="label">Total plays</div></div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="hx-card hx-stat"><div class="value" th:text="${report.totalArtists}">0</div><div class="label">Artists</div></div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="hx-card hx-stat"><div class="value" th:text="${report.verifiedArtists}">0</div><div class="label">Verified artists</div></div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="hx-card hx-stat"><div class="value" th:text="${report.totalPlaylists}">0</div><div class="label">Playlists</div></div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="hx-card hx-stat"><div class="value" th:text="${report.suspendedAccounts}">0</div><div class="label">Suspended accounts</div></div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <div class="hx-card">
+                <h6 class="mb-3">Users by role</h6>
+                <canvas id="rolesChart" height="220"></canvas>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="hx-card">
+                <h6 class="mb-3">Songs by status</h6>
+                <canvas id="songsChart" height="220"></canvas>
+            </div>
+        </div>
+    </div>
+    <p class="text-white-50 small mt-3" th:text="'Generated at ' + ${#temporals.format(report.generatedAt, 'yyyy-MM-dd HH:mm')}"></p>
+    </div>
+</div>
+<div th:replace="~{fragments/footer :: scripts}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script th:inline="javascript">
+    const roleLabels = /*[[${report.usersByRole.keySet()}]]*/ [];
+    const roleValues = /*[[${report.usersByRole.values()}]]*/ [];
+    new Chart(document.getElementById('rolesChart'), {
+        type: 'doughnut',
+        data: { labels: roleLabels, datasets: [{ data: roleValues, backgroundColor: ['#22d3ee','#8b5cf6','#34d399','#fbbf24','#f472b6'] }] },
+        options: { plugins: { legend: { labels: { color: '#9aa7ad' } } } }
+    });
+
+    new Chart(document.getElementById('songsChart'), {
+        type: 'bar',
+        data: {
+            labels: ['Pending', 'Approved'],
+            datasets: [{
+                label: 'Songs',
+                data: [ /*[[${report.pendingApprovalSongs}]]*/ 0, /*[[${report.approvedSongs}]]*/ 0 ],
+                backgroundColor: ['#f59e0b', '#22c55e']
+            }]
+        },
+        options: {
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { ticks: { color: '#9aa7ad' }, grid: { color: 'rgba(255,255,255,0.06)' } },
+                y: { ticks: { color: '#9aa7ad' }, grid: { color: 'rgba(255,255,255,0.06)' } }
+            }
+        }
+    });
+</script>
+</body>
+</html>

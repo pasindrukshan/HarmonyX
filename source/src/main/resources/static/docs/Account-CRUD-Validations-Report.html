@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Account Management & Login — CRUD + Validations</title>
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f6fb; --surface:#ffffff; --surface-2:#eeeef7; --border:#e0e0ee;
+  --text:#16162b; --text-muted:#55556f; --text-faint:#8a8aa3;
+  --accent:#7c3aed; --accent-2:#db2777;
+  --code-bg:#14152b; --code-text:#e8e8f5; --code-border:#2a2b4a;
+  --success:#15803d; --success-bg:#dcfce7; --warning:#b45309; --warning-bg:#fef3c7; --danger:#dc2626; --danger-bg:#fee2e2;
+  --radius:14px; --radius-sm:8px;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --sans: "Inter", system-ui, -apple-system, sans-serif;
+  --display: "Sora", var(--sans);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg:#0f1020; --surface:#171933; --surface-2:#1b1d3d; --border:rgba(255,255,255,.09);
+    --text:#f1f1fb; --text-muted:#a8a9c6; --text-faint:#6f7096;
+    --accent:#a78bfa; --accent-2:#f472b6;
+    --code-bg:#0a0b18; --code-text:#d9daf5; --code-border:rgba(255,255,255,.08);
+    --success:#4ade80; --success-bg:rgba(74,222,128,.14); --warning:#fbbf24; --warning-bg:rgba(251,191,36,.14);
+    --danger:#f87171; --danger-bg:rgba(248,113,113,.14);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg:#0f1020; --surface:#171933; --surface-2:#1b1d3d; --border:rgba(255,255,255,.09);
+  --text:#f1f1fb; --text-muted:#a8a9c6; --text-faint:#6f7096;
+  --accent:#a78bfa; --accent-2:#f472b6;
+  --code-bg:#0a0b18; --code-text:#d9daf5; --code-border:rgba(255,255,255,.08);
+  --success:#4ade80; --success-bg:rgba(74,222,128,.14); --warning:#fbbf24; --warning-bg:rgba(251,191,36,.14);
+  --danger:#f87171; --danger-bg:rgba(248,113,113,.14);
+  color-scheme: dark;
+}
+
+*{box-sizing:border-box;}
+body{
+  margin:0; background:var(--bg); color:var(--text); font-family:var(--sans);
+  font-size:16px; line-height:1.65; -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4{font-family:var(--display); letter-spacing:-0.01em; text-wrap:balance; color:var(--text); margin:0;}
+p{max-width:70ch; margin:0;}
+code, .mono{font-family:var(--mono);}
+a{color:var(--accent);}
+a:hover{color:var(--accent-2);}
+
+.page{ max-width:880px; margin:0 auto; padding:48px clamp(20px,4vw,64px) 96px; }
+
+.eyebrow{
+  font-family:var(--mono); font-size:12px; font-weight:600; letter-spacing:.05em;
+  color:var(--accent); text-transform:uppercase; display:block; margin-bottom:10px;
+}
+.cover{ margin-bottom:44px; padding-bottom:28px; border-bottom:1px solid var(--border); }
+.cover h1{ font-size:clamp(1.9rem,4vw,2.5rem); margin-bottom:10px; font-weight:800; }
+.cover .sub{ color:var(--text-muted); font-size:1.05rem; max-width:62ch; margin-bottom:22px; }
+.badges{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:22px; }
+.badge{
+  font-family:var(--mono); font-size:12px; padding:5px 11px; border-radius:99px;
+  border:1px solid var(--border); color:var(--text-muted); background:var(--surface);
+}
+.owner-card{
+  display:flex; gap:16px; align-items:center; padding:16px 20px; border-radius:var(--radius);
+  background:var(--surface-2); border:1px solid var(--border);
+}
+.owner-card .mark{ width:38px; height:38px; border-radius:11px; flex:0 0 auto;
+  background:linear-gradient(135deg,#8b5cf6,#ec4899); }
+.owner-card .who{ font-weight:700; font-size:15px; }
+.owner-card .id{ font-family:var(--mono); font-size:12.5px; color:var(--text-muted); }
+.owner-card .role{ font-size:12.5px; color:var(--accent); font-weight:600; margin-top:2px;}
+
+section{ margin-bottom:52px; }
+section h2{ font-size:1.5rem; margin-bottom:6px; display:flex; align-items:center; gap:10px; }
+section h2 .num{ font-family:var(--mono); color:var(--text-faint); font-weight:600; font-size:0.8em; }
+section > .lede{ color:var(--text-muted); margin-bottom:20px; max-width:68ch; }
+h3{ font-size:1.1rem; margin:26px 0 10px; }
+h4{ font-size:0.95rem; margin:18px 0 6px; }
+
+table{ width:100%; border-collapse:collapse; font-size:13.5px; }
+th, td{ text-align:left; padding:9px 12px; border-bottom:1px solid var(--border); vertical-align:top; }
+th{ font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--text-faint); font-weight:700; }
+.tbl-wrap{ overflow-x:auto; border:1px solid var(--border); border-radius:var(--radius); margin:14px 0 22px; }
+.tbl-wrap table{ margin:0; }
+.tbl-wrap th:first-child, .tbl-wrap td:first-child{ padding-left:16px; }
+
+pre{
+  background:var(--code-bg); color:var(--code-text); border:1px solid var(--code-border);
+  border-radius:var(--radius); padding:14px 16px; overflow-x:auto; font-size:12.5px; line-height:1.6;
+  margin:12px 0 20px;
+}
+pre code{ font-family:var(--mono); }
+.tok-kw{color:#c792ea;} .tok-str{color:#a6e3a1;} .tok-com{color:#7a7a99;} .tok-fn{color:#82aaff;}
+
+.op-card{ border:1px solid var(--border); border-radius:var(--radius); background:var(--surface); margin:16px 0; overflow:hidden; }
+.op-head{ display:flex; align-items:center; gap:12px; padding:14px 18px; border-bottom:1px solid var(--border); }
+.op-letter{
+  width:34px; height:34px; border-radius:9px; flex:0 0 auto; display:flex; align-items:center; justify-content:center;
+  font-family:var(--display); font-weight:800; font-size:15px; color:#fff;
+}
+.op-create .op-letter{ background:#16a34a; } .op-read .op-letter{ background:#2563eb; }
+.op-update .op-letter{ background:#d97706; } .op-delete .op-letter{ background:#dc2626; }
+.op-title{ font-weight:700; font-size:15px; }
+.op-meta{ font-size:12.5px; color:var(--text-muted); margin-top:1px; }
+.op-body{ padding:16px 18px; }
+.op-body p{ font-size:14px; }
+
+.pill{ display:inline-block; padding:2px 9px; border-radius:99px; font-size:11px; font-weight:700; font-family:var(--mono); }
+.pill-get{ background:#dbeafe; color:#1d4ed8; } .pill-post{ background:#dcfce7; color:#15803d; }
+
+.status-approved{ background:var(--success-bg); color:var(--success); }
+.status-pending{ background:var(--warning-bg); color:var(--warning); }
+.status-rejected{ background:var(--danger-bg); color:var(--danger); }
+.status-chip{ display:inline-block; padding:2px 9px; border-radius:99px; font-size:11px; font-weight:700; }
+
+.callout{ padding:14px 16px; border-radius:var(--radius); border:1px solid var(--border); background:var(--surface); margin:18px 0; border-left:3px solid var(--accent); }
+.callout.warn{ border-left-color:var(--warning); }
+.callout.good{ border-left-color:var(--success); }
+.callout p{ font-size:14px; color:var(--text-muted); max-width:none; }
+.callout p b{ color:var(--text); }
+
+.steps{ counter-reset:step; list-style:none; padding:0; margin:14px 0 0; }
+.steps li{ counter-increment:step; position:relative; padding-left:38px; margin-bottom:16px; font-size:14px; }
+.steps li::before{
+  content:counter(step); position:absolute; left:0; top:0; width:26px; height:26px; border-radius:99px;
+  background:var(--accent); color:#fff; font-family:var(--mono); font-weight:700; font-size:12px;
+  display:flex; align-items:center; justify-content:center;
+}
+.steps b{ color:var(--text); }
+.steps .detail{ color:var(--text-muted); display:block; margin-top:2px; }
+.steps .sql{ display:block; margin-top:6px; }
+.steps .sql pre{ margin:4px 0 0; }
+
+.creds{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px; }
+.cred-card{ padding:12px 14px; border-radius:var(--radius-sm); background:var(--surface-2); border:1px solid var(--border); }
+.cred-card .role{ font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--text-faint); font-weight:700; margin-bottom:4px; }
+.cred-card .val{ font-family:var(--mono); font-size:13px; }
+
+hr.sep{ border:none; border-top:1px solid var(--border); margin:44px 0; }
+
+@media (max-width:700px){
+  .creds{ grid-template-columns:1fr; }
+}
+
+@media print {
+  :root{ --bg:#ffffff; --surface:#ffffff; }
+  body{ font-size:12px; }
+  a{ color:inherit; text-decoration:underline; }
+  .op-card, .tbl-wrap, pre, .callout{ break-inside:avoid; }
+  section{ break-inside:avoid-page; }
+}
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <div class="cover">
+    <span class="eyebrow">SE2030 Software Engineering &middot; Group MLB-WEB3G-05</span>
+    <h1>Account Management &amp; Login — CRUD + Validations</h1>
+    <p class="sub">Everything you need to demonstrate your part end to end: every Create/Read/Update/Delete
+      operation across registration, login, and account management, each one shown from three angles — the
+      UI button that triggers it, the code that runs, and the database row it actually changes.</p>
+    <div class="badges">
+      <span class="badge">Create</span>
+      <span class="badge">Read</span>
+      <span class="badge">Update</span>
+      <span class="badge">Delete</span>
+      <span class="badge">Validations</span>
+      <span class="badge">DB-level proof</span>
+    </div>
+    <div class="owner-card">
+      <div class="mark"></div>
+      <div>
+        <div class="who">Dissanayake K M N D <span class="id">IT25104094</span></div>
+        <div class="role">PBI-01 Registration &amp; Login · PBI-09 Account Management · PBI-11 System Reports · PBI-24 Premium Gating</div>
+      </div>
+    </div>
+  </div>
+
+  <section id="map">
+    <h2><span class="num">01</span>What's actually CRUD, and what isn't</h2>
+    <p class="lede">You own four PBIs, but they don't all carry CRUD the same way — knowing that distinction
+      cold is itself worth a mark, because it shows you understand why each one is built the shape it is.</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>PBI</th><th>CRUD?</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">PBI-01</td><td><b>Create + Read + Update</b></td>
+              <td>Register (Create), verify/login (Read + a status Update), reset password (Update), consume
+                  a token (Delete).</td></tr>
+          <tr><td class="mono">PBI-09</td><td><b>Full CRUD</b></td>
+              <td>The richest surface of the four: edit profile (Update), change password (Update), admin
+                  role change / suspend / reactivate (Update), self-delete and admin-delete (Delete), the
+                  admin user list (Read).</td></tr>
+          <tr><td class="mono">PBI-11</td><td>Read-only, deliberately</td>
+              <td>A report is computed on demand from other tables' current state (§8) — there's nothing of
+                  its own to Create, Update, or Delete. That's a design decision, not a gap: see §8 for why.</td></tr>
+          <tr><td class="mono">PBI-24</td><td>Not CRUD at all</td>
+              <td>An access-control gate (§9) — it decides whether a request is allowed through, it doesn't
+                  own any data of its own.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>So when someone asks "show me your CRUD," the honest, confident answer is: <b>PBI-01 + PBI-09 together</b>
+      — one <span class="mono">User</span> entity, walked through every operation below.</p>
+  </section>
+
+  <section id="matrix">
+    <h2><span class="num">02</span>The CRUD matrix</h2>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Op</th><th>Actor</th><th>UI trigger</th><th>Endpoint</th><th>DB effect</th></tr></thead>
+        <tbody>
+          <tr><td><b>Create</b></td><td>Visitor</td><td>"Create account" on <span class="mono">/register</span></td>
+              <td><span class="pill pill-post">POST</span> <span class="mono">/register</span></td>
+              <td>New <span class="mono">app_user</span> row, status <span class="status-chip status-pending">PENDING_VERIFICATION</span>; new <span class="mono">verification_token</span> row</td></tr>
+          <tr><td><b>Read</b></td><td>Everyone / Admin</td><td>Login form · My Account · Admin → Users</td>
+              <td><span class="pill pill-get">GET</span> <span class="mono">/login</span>, <span class="mono">/account/dashboard</span>, <span class="mono">/admin/users</span></td>
+              <td>No writes — <span class="mono">SELECT</span> by email (login), by id (dashboard), all rows (admin list)</td></tr>
+          <tr><td><b>Update</b></td><td>Anyone (self) / Admin</td><td>Click emailed link · Edit profile · Change password · role dropdown · Suspend/Reactivate</td>
+              <td><span class="pill pill-get">GET</span> <span class="mono">/verify</span>; <span class="pill pill-post">POST</span> <span class="mono">/account/profile</span>, <span class="mono">/account/password</span>, <span class="mono">/admin/users/{id}/role</span>, <span class="mono">/admin/users/{id}/suspend</span>, <span class="mono">/admin/users/{id}/reactivate</span></td>
+              <td><span class="mono">UPDATE app_user</span> on the relevant column(s); verify also deletes the consumed token</td></tr>
+          <tr><td><b>Delete</b></td><td>Self / Admin</td><td>"Delete account" modal · Admin → Users → Delete</td>
+              <td><span class="pill pill-post">POST</span> <span class="mono">/account/delete</span>, <span class="mono">/admin/users/{id}/delete</span></td>
+              <td>Row removed from <span class="mono">app_user</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="model">
+    <h2><span class="num">03</span>Data model — the DB end</h2>
+    <p class="lede">Two tables carry this whole part. Run <span class="mono">describe app_user;</span> live during
+      your demo — it's a good way to show you know your own schema, not just your own forms.</p>
+    <h3><span class="mono">app_user</span></h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Column</th><th>Type</th><th>Null?</th><th>Constraint</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">id</td><td class="mono">bigint</td><td>No</td><td>Primary key, auto-increment</td></tr>
+          <tr><td class="mono">full_name</td><td class="mono">varchar(255)</td><td>No</td><td>—</td></tr>
+          <tr><td class="mono">email</td><td class="mono">varchar(255)</td><td>No</td><td><b>Unique key</b> — the actual duplicate-email guard, one level below the application check in §5</td></tr>
+          <tr><td class="mono">password</td><td class="mono">varchar(255)</td><td>No</td><td>BCrypt hash, never the plain password</td></tr>
+          <tr><td class="mono">role</td><td class="mono">enum(...)</td><td>No</td><td>Native MySQL <span class="mono">ENUM</span>, mirrors the Java <span class="mono">Role</span> enum — <span class="mono">LISTENER, ARTIST, ADMIN, MODERATOR, ADVERTISER, REVIEW_MANAGER</span></td></tr>
+          <tr><td class="mono">status</td><td class="mono">enum(...)</td><td>No</td><td><span class="mono">PENDING_VERIFICATION, ACTIVE, SUSPENDED</span> — drives whether Spring Security even lets a login through (§6)</td></tr>
+          <tr><td class="mono">suspension_reason</td><td class="mono">varchar(255)</td><td>Yes</td><td>Set on suspend, cleared on reactivate</td></tr>
+          <tr><td class="mono">created_at</td><td class="mono">datetime(6)</td><td>No</td><td>Set once in <span class="mono">@PrePersist</span>, never updated</td></tr>
+          <tr><td class="mono">last_login_at</td><td class="mono">datetime(6)</td><td>Yes</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3><span class="mono">verification_token</span></h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Column</th><th>Type</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">token</td><td class="mono">varchar(255)</td><td>A random UUID string — this is the <span class="mono">?token=</span> in the emailed link</td></tr>
+          <tr><td class="mono">user_id</td><td class="mono">bigint</td><td>ManyToOne FK to <span class="mono">app_user</span></td></tr>
+          <tr><td class="mono">type</td><td class="mono">enum</td><td><span class="mono">REGISTRATION</span> or <span class="mono">PASSWORD_RESET</span> — one <span class="mono">VerificationToken</span> table serves both flows</td></tr>
+          <tr><td class="mono">expires_at</td><td class="mono">datetime(6)</td><td>30 minutes (registration) / 20 minutes (reset) from issue</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout">
+      <p><b>A row here is temporary by design:</b> a successful <span class="mono">/verify</span> deletes its
+        token row immediately (<span class="mono">tokenRepository.delete(token)</span>) — so the link only ever
+        works once. An expired one is left for <span class="mono">resendVerification()</span> to overwrite via
+        <span class="mono">deleteByUserAndType()</span> the next time a fresh link is requested.</p>
+    </div>
+  </section>
+
+  <section id="ops">
+    <h2><span class="num">04</span>Operation walkthroughs — UI, code, DB together</h2>
+
+    <div class="op-card op-create">
+      <div class="op-head">
+        <span class="op-letter">C</span>
+        <div><div class="op-title">Create — register an account</div><div class="op-meta">RegistrationController.submit() → AccountService.register()</div></div>
+      </div>
+      <div class="op-body">
+        <h4>UI</h4>
+        <p>The "Create account" form at <span class="mono">/register</span> — full name, email, password,
+          and (since the artist opt-in was added) an optional checkbox that reveals three more fields.</p>
+        <h4>Code</h4>
+        <pre><code><span class="tok-kw">if</span> (userRepository.existsByEmailIgnoreCase(form.getEmail())) {
+    <span class="tok-kw">throw new</span> AccountException(<span class="tok-str">"An account already exists for this email..."</span>);
+}
+User user = User.builder()
+    .fullName(form.getFullName().trim())
+    .email(form.getEmail().trim().toLowerCase())
+    .password(passwordEncoder.encode(form.getPassword()))  <span class="tok-com">// BCrypt - never store plain text</span>
+    .role(Role.LISTENER)
+    .status(AccountStatus.PENDING_VERIFICATION)
+    .build();
+userRepository.save(user);
+issueVerificationToken(user);  <span class="tok-com">// creates the token row + sends the email</span></code></pre>
+        <h4>DB</h4>
+        <pre><code><span class="tok-com">-- run this right after submitting the form, swap in the email you used</span>
+<span class="tok-kw">select</span> id, email, role, status <span class="tok-kw">from</span> app_user <span class="tok-kw">where</span> email = <span class="tok-str">'you@example.com'</span>;
+<span class="tok-kw">select</span> token, type, expires_at <span class="tok-kw">from</span> verification_token <span class="tok-kw">where</span> user_id = (<span class="tok-kw">select</span> id <span class="tok-kw">from</span> app_user <span class="tok-kw">where</span> email = <span class="tok-str">'you@example.com'</span>);</code></pre>
+      </div>
+    </div>
+
+    <div class="op-card op-read">
+      <div class="op-head">
+        <span class="op-letter">R</span>
+        <div><div class="op-title">Read — login, dashboard, admin list</div><div class="op-meta">CustomUserDetailsService, AccountController, AdminUserController</div></div>
+      </div>
+      <div class="op-body">
+        <h4>UI</h4>
+        <p>Three different reads of the same table: the login form (one row, by email), "My Account" (one row,
+          the logged-in user's own id), and Admin → Users (every row).</p>
+        <h4>Code</h4>
+        <pre><code><span class="tok-kw">public</span> UserDetails <span class="tok-fn">loadUserByUsername</span>(String email) {
+    <span class="tok-kw">return</span> userRepository.findByEmailIgnoreCase(email)
+        .map(CustomUserDetails::new)
+        .orElseThrow(() -&gt; <span class="tok-kw">new</span> UsernameNotFoundException(<span class="tok-str">"No account for "</span> + email));
+}</code></pre>
+        <p>Spring Security then reads two fields off that same row <i>without any extra code from you</i> —
+          <span class="mono">isEnabled()</span> maps to <span class="mono">status == ACTIVE</span> and
+          <span class="mono">isAccountNonLocked()</span> maps to <span class="mono">status != SUSPENDED</span>.
+          That's why a pending or suspended account gets rejected at login with no explicit <span class="mono">if</span>
+          anywhere in a controller — it's a side effect of how <span class="mono">CustomUserDetails</span> is built.</p>
+        <h4>DB</h4>
+        <pre><code><span class="tok-kw">select</span> email, role, status <span class="tok-kw">from</span> app_user; <span class="tok-com">-- what Admin -&gt; Users shows, one row per account</span></code></pre>
+      </div>
+    </div>
+
+    <div class="op-card op-update">
+      <div class="op-head">
+        <span class="op-letter">U</span>
+        <div><div class="op-title">Update — six different ways, one row</div><div class="op-meta">AccountService.verify() / resetPassword() / updateProfile() / changePassword() / setRole() / suspend() / reactivate()</div></div>
+      </div>
+      <div class="op-body">
+        <h4>UI</h4>
+        <p>Clicking the emailed verification link; "Edit profile"; "Change password"; the admin's role dropdown;
+          Suspend / Reactivate buttons.</p>
+        <h4>Code — the one with a validation worth narrating live</h4>
+        <pre><code><span class="tok-kw">public void</span> <span class="tok-fn">changePassword</span>(Long userId, ChangePasswordForm form) {
+    User user = getOrThrow(userId);
+    <span class="tok-kw">if</span> (!passwordEncoder.matches(form.getCurrentPassword(), user.getPassword())) {
+        <span class="tok-kw">throw new</span> AccountException(<span class="tok-str">"Current password is incorrect."</span>);
+    }
+    user.setPassword(passwordEncoder.encode(form.getNewPassword()));
+    userRepository.save(user);
+}</code></pre>
+        <p>Notice this check can <i>only</i> happen in code, never at the database level — the DB has no idea
+          what the "old" password was in plain text (it only ever stored the hash), so this is a good example
+          to point at when asked "why isn't everything just a DB constraint?"</p>
+        <h4>DB</h4>
+        <pre><code><span class="tok-com">-- before and after changing a password, the hash column changes but nothing else does</span>
+<span class="tok-kw">select</span> password <span class="tok-kw">from</span> app_user <span class="tok-kw">where</span> email = <span class="tok-str">'you@example.com'</span>;
+<span class="tok-com">-- after suspending someone from the admin screen</span>
+<span class="tok-kw">select</span> status, suspension_reason <span class="tok-kw">from</span> app_user <span class="tok-kw">where</span> email = <span class="tok-str">'...'</span>;</code></pre>
+      </div>
+    </div>
+
+    <div class="op-card op-delete">
+      <div class="op-head">
+        <span class="op-letter">D</span>
+        <div><div class="op-title">Delete — self-service and admin takedown</div><div class="op-meta">AccountService.deleteOwnAccount() / adminDelete()</div></div>
+      </div>
+      <div class="op-body">
+        <h4>UI</h4>
+        <p>"Delete account" on My Account (with a confirm modal), or the Delete button next to any row on
+          Admin → Users.</p>
+        <h4>Code</h4>
+        <pre><code><span class="tok-kw">public void</span> <span class="tok-fn">deleteOwnAccount</span>(Long userId) {
+    userRepository.deleteById(userId);
+}</code></pre>
+        <p>Deliberately the simplest method in the whole service — a listener/artist account has no owned rows
+          elsewhere that need cascading cleanup the way a song does (compare the artist track-delete feature,
+          which has to walk playlists, reviews, and play-history before it can delete a song). If you add
+          features that give a <span class="mono">User</span> owned data later, this is the method that would
+          need the same cascading treatment.</p>
+        <h4>DB</h4>
+        <pre><code><span class="tok-kw">select</span> count(*) <span class="tok-kw">from</span> app_user <span class="tok-kw">where</span> email = <span class="tok-str">'you@example.com'</span>; <span class="tok-com">-- 0 after delete</span></code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="validations">
+    <h2><span class="num">05</span>Validations — the full list</h2>
+    <p class="lede">Two layers, and the difference between them is worth a sentence in your presentation:
+      <b>Bean Validation</b> annotations catch shape/format problems before a controller method body even
+      runs; <b>business-rule</b> checks in <span class="mono">AccountService</span> catch things that need a
+      database lookup or domain knowledge no annotation can express.</p>
+
+    <h3>Layer 1 — Bean Validation (<span class="mono">jakarta.validation</span> annotations on the form classes)</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Form field</th><th>Rule</th><th>Message shown</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">RegistrationForm.fullName</td><td class="mono">@NotBlank</td><td>"Please enter your full name"</td></tr>
+          <tr><td class="mono">RegistrationForm.email</td><td class="mono">@NotBlank @Email</td><td>"Please enter your email" / "That doesn't look like a valid email"</td></tr>
+          <tr><td class="mono">RegistrationForm.password</td><td class="mono">@NotBlank @Size(min=8)</td><td>"Password must be at least 8 characters"</td></tr>
+          <tr><td class="mono">AccountUpdateForm.fullName / .email</td><td class="mono">@NotBlank / @NotBlank @Email</td><td>Default Bean Validation messages</td></tr>
+          <tr><td class="mono">ChangePasswordForm.currentPassword</td><td class="mono">@NotBlank</td><td>Default message</td></tr>
+          <tr><td class="mono">ChangePasswordForm.newPassword</td><td class="mono">@NotBlank @Size(min=8)</td><td>"Password must be at least 8 characters"</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>These are wired in with <span class="mono">@Valid</span> on the controller parameter plus a
+      <span class="mono">BindingResult</span> right after it — if <span class="mono">binding.hasErrors()</span>,
+      the controller returns straight back to the same form view without calling the service at all. Nothing
+      invalid ever reaches <span class="mono">AccountService</span>.</p>
+
+    <h3>Layer 2 — business-rule validation (inside <span class="mono">AccountService</span>, needs a DB lookup or domain knowledge)</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Check</th><th>Where</th><th>Failure scenario → message</th></tr></thead>
+        <tbody>
+          <tr><td>Email not already registered</td><td class="mono">register()</td><td>Signing up with an email that's already in <span class="mono">app_user</span> → "An account already exists for this email. Try logging in instead."</td></tr>
+          <tr><td>Artist opt-in fields complete</td><td class="mono">register()</td><td>Ticking "register as an artist" but leaving stage name / portfolio link / contact number blank → "Stage name, portfolio link, and contact number are required..."</td></tr>
+          <tr><td>Token exists and is the right type</td><td class="mono">verify()</td><td>A garbage or already-consumed token → "This verification link is invalid."</td></tr>
+          <tr><td>Token not expired</td><td class="mono">verify()</td><td>Clicking a link after 30 minutes → doesn't throw, returns <span class="mono">false</span> so the controller can offer "resend" instead of a dead end</td></tr>
+          <tr><td>Email not taken by someone else</td><td class="mono">updateProfile()</td><td>Changing your email to one another account already uses → "That email is already in use by another account."</td></tr>
+          <tr><td>Current password actually matches</td><td class="mono">changePassword()</td><td>Typing the wrong current password → "Current password is incorrect."</td></tr>
+          <tr><td>Reset token exists, right type, not expired</td><td class="mono">resetPassword()</td><td>An old or already-used reset link → "This reset link is invalid or has expired."</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Layer 3 — the database itself, as a last line of defence</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Constraint</th><th>Catches</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">UNIQUE KEY on app_user.email</td><td>Would reject a duplicate email even if the application-level check in <span class="mono">register()</span> somehow got bypassed — e.g. two near-simultaneous signups racing each other</td></tr>
+          <tr><td class="mono">NOT NULL on full_name, email, password, role, status</td><td>Guarantees Hibernate can never persist a half-built <span class="mono">User</span></td></tr>
+          <tr><td class="mono">ENUM on role / status</td><td>Rejects any value outside the known set at the storage layer, not just in Java</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout good">
+      <p><b>A good line for a viva:</b> "the unique email constraint is checked twice — once in
+        <span class="mono">AccountService.register()</span> so the user gets a friendly message, and again by
+        MySQL's own unique index, so even a bug in my application code couldn't let a duplicate through."</p>
+    </div>
+  </section>
+
+  <section id="rbac">
+    <h2><span class="num">06</span>Access control around these operations</h2>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Path</th><th>Who</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">/register, /verify, /resend-verification, /forgot-password, /reset-password, /login</td><td>Everyone (not yet authenticated)</td></tr>
+          <tr><td class="mono">/account/**</td><td>Any authenticated user — but every method also re-checks <span class="mono">principal.getId()</span>, so you can only ever update or delete <i>your own</i> row, never guess another user's id into the URL</td></tr>
+          <tr><td class="mono">/admin/**</td><td><span class="mono">ADMIN</span> only</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="reports">
+    <h2><span class="num">07</span>PBI-11 — why it has no CRUD, properly explained</h2>
+    <p class="lede"><span class="mono">ReportService.generate()</span> runs a handful of <span class="mono">COUNT</span>
+      queries against tables other PBIs already own (<span class="mono">app_user</span>, <span class="mono">song</span>,
+      <span class="mono">artist_profile</span>, <span class="mono">playlist</span>, <span class="mono">ad_campaign</span>)
+      and returns a fresh snapshot every time the page loads — there's no <span class="mono">report</span> table
+      to Create a row in, Update, or Delete from.</p>
+    <pre><code><span class="tok-kw">public</span> PlatformReport <span class="tok-fn">generate</span>() {
+    Map&lt;Role, Long&gt; usersByRole = <span class="tok-kw">new</span> EnumMap&lt;&gt;(Role.<span class="tok-kw">class</span>);
+    <span class="tok-kw">for</span> (Role role : Role.values()) {
+        usersByRole.put(role, userRepository.countByRole(role));
+    }
+    <span class="tok-com">// ...similar counts for songs, pending approvals, playlists, ad campaigns</span>
+    <span class="tok-kw">return new</span> PlatformReport(LocalDateTime.<span class="tok-fn">now</span>(), ...);
+}</code></pre>
+    <p>This is a deliberate choice, not a missing feature: at this platform's scale, re-computing on every page
+      load is simpler and cheaper than maintaining a separate report-history table that could drift out of sync
+      with the live data. If asked "why didn't you make this CRUD too," that's the answer — there was nothing
+      that needed its own storage.</p>
+  </section>
+
+  <section id="premium">
+    <h2><span class="num">08</span>PBI-24 — not CRUD, access control</h2>
+    <p class="lede"><span class="mono">premiumAwareEntryPoint</span> in <span class="mono">SecurityConfig</span>
+      intercepts an unauthenticated request to a listener-only page (<span class="mono">/playlists</span>,
+      <span class="mono">/recommendations</span>) and redirects home with a flag that opens a "create a free
+      account" modal, instead of the default bare redirect to <span class="mono">/login</span>.</p>
+    <pre><code><span class="tok-kw">if</span> (uri.startsWith(<span class="tok-str">"/playlists"</span>) || uri.startsWith(<span class="tok-str">"/recommendations"</span>)) {
+    response.sendRedirect(... + <span class="tok-str">"/?premiumRequired=1&amp;next="</span> + uri);
+} <span class="tok-kw">else</span> {
+    response.sendRedirect(... + <span class="tok-str">"/login"</span>);
+}</code></pre>
+    <p>It owns no table and no entity — it's a routing decision, not data. Good to be upfront about this one
+      too: it demonstrates you know the difference between "a feature" and "a CRUD feature."</p>
+  </section>
+
+  <hr class="sep"/>
+
+  <section id="demo">
+    <h2><span class="num">09</span>Live demo script</h2>
+    <p class="lede">One pass through every operation, UI click followed immediately by the SQL that proves it,
+      so the DB-level understanding is visible the moment you click, not just claimed afterward.</p>
+    <ol class="steps">
+      <li><b>Register a new account</b> at <span class="mono">/register</span>.
+        <span class="detail">This is Create. Check the mock/log email for the verification link
+          (or your real inbox, if SMTP is configured) instead of clicking it yet.</span>
+        <span class="sql"><pre><code><span class="tok-kw">select</span> id, status <span class="tok-kw">from</span> app_user <span class="tok-kw">where</span> email=<span class="tok-str">'...'</span>; <span class="tok-com">-- PENDING_VERIFICATION</span></code></pre></span></li>
+      <li><b>Try to log in before verifying.</b>
+        <span class="detail">Rejected — <span class="mono">isEnabled()</span> returns false while status is PENDING_VERIFICATION. This is Read + a business rule, not a bug.</span></li>
+      <li><b>Click the verification link.</b>
+        <span class="detail">This is Update (status → ACTIVE) + Delete (the token row is consumed).</span>
+        <span class="sql"><pre><code><span class="tok-kw">select</span> status <span class="tok-kw">from</span> app_user <span class="tok-kw">where</span> email=<span class="tok-str">'...'</span>; <span class="tok-com">-- ACTIVE</span>
+<span class="tok-kw">select</span> count(*) <span class="tok-kw">from</span> verification_token <span class="tok-kw">where</span> user_id=...; <span class="tok-com">-- 0</span></code></pre></span></li>
+      <li><b>Log in</b> — lands straight on the dashboard once the account is active.</li>
+      <li><b>Edit your profile</b> (My Account → Edit profile) — change your name.
+        <span class="detail">Update. Try changing your email to one that's already registered to show the
+          business-rule check firing.</span></li>
+      <li><b>Change your password</b> — once with the wrong current password (rejected), once correctly.
+        <span class="detail">Update, with the business-rule check that can only exist in code, never a DB constraint (§5).</span></li>
+      <li><b>As admin, open Admin → Users</b> — the full Read of every account.
+        <span class="detail">Change another account's role, then Suspend it, then Reactivate it.</span>
+        <span class="sql"><pre><code><span class="tok-kw">select</span> role, status, suspension_reason <span class="tok-kw">from</span> app_user <span class="tok-kw">where</span> email=<span class="tok-str">'...'</span>;</code></pre></span></li>
+      <li><b>Delete the test account</b> — either the owner deleting their own, or you deleting it as admin.
+        <span class="detail">Delete. Confirm the row is gone.</span>
+        <span class="sql"><pre><code><span class="tok-kw">select</span> count(*) <span class="tok-kw">from</span> app_user <span class="tok-kw">where</span> email=<span class="tok-str">'...'</span>; <span class="tok-com">-- 0</span></code></pre></span></li>
+    </ol>
+
+    <div class="creds">
+      <div class="cred-card"><div class="role">Admin</div><div class="val">admin@harmonyx.local / Admin@123</div></div>
+      <div class="cred-card"><div class="role">Listener</div><div class="val">listener@harmonyx.local / Listener@123</div></div>
+    </div>
+  </section>
+
+  <section id="files" style="margin-bottom:0;">
+    <h2><span class="num">10</span>File reference</h2>
+    <div class="tbl-wrap">
+      <table>
+        <tbody>
+          <tr><td class="mono">user/User.java</td><td>Entity — the one table all of this is about</td></tr>
+          <tr><td class="mono">user/VerificationToken.java, TokenType.java</td><td>Registration/reset token lifecycle</td></tr>
+          <tr><td class="mono">user/RegistrationForm.java, AccountUpdateForm.java, ChangePasswordForm.java</td><td>Bean Validation (Layer 1)</td></tr>
+          <tr><td class="mono">user/AccountService.java</td><td>Every operation + business-rule validation (Layer 2)</td></tr>
+          <tr><td class="mono">user/RegistrationController.java, AccountController.java</td><td>Public + self-service endpoints</td></tr>
+          <tr><td class="mono">admin/AdminUserController.java</td><td>Admin-facing Read/Update/Delete</td></tr>
+          <tr><td class="mono">security/CustomUserDetails.java, CustomUserDetailsService.java</td><td>Adapts <span class="mono">User</span> to Spring Security; where status→enabled/locked mapping lives</td></tr>
+          <tr><td class="mono">config/SecurityConfig.java</td><td>RBAC + the premium-aware entry point (PBI-24)</td></tr>
+          <tr><td class="mono">report/ReportService.java, ReportController.java, PlatformReport.java</td><td>PBI-11</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>

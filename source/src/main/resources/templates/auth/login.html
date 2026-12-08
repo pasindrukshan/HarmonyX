@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Log in')}"></head>
+<body>
+<div class="hx-auth-split">
+    <div th:replace="~{fragments/auth-brand :: panel}"></div>
+
+    <div class="hx-auth-form-panel">
+        <div style="width:380px;">
+            <h2 class="mb-1">Welcome back</h2>
+            <p class="text-white-50 mb-4">Log in to your HarmonyX account.</p>
+
+            <div th:if="${param.error}" class="alert alert-hx-error py-2 mb-3">
+                Incorrect email/password, or your account is not verified/active yet.
+            </div>
+
+            <form th:action="@{/login}" method="post">
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input type="email" name="username" class="form-control" required autofocus/>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Password</label>
+                    <input type="password" name="password" class="form-control" required/>
+                </div>
+                <div class="d-flex justify-content-end mb-3">
+                    <a href="/forgot-password" class="small">Forgot password?</a>
+                </div>
+                <button type="submit" class="btn btn-hx-primary w-100">Log in</button>
+            </form>
+            <div class="d-flex align-items-center gap-3 my-4" style="color:var(--hx-text-faint);font-size:12px;">
+                <div style="flex:1;height:1px;background:var(--hx-border-strong);"></div>OR<div style="flex:1;height:1px;background:var(--hx-border-strong);"></div>
+            </div>
+            <p class="text-center text-white-50 mb-0">
+                New here? <a href="/register" style="font-weight:600;">Create a free account</a>
+            </p>
+        </div>
+    </div>
+</div>
+<div th:replace="~{fragments/footer :: scripts}"></div>
+</body>
+</html>

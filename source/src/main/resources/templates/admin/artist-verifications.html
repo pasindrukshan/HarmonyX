@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Artist Verifications')}"></head>
+<body>
+<div class="hx-shell">
+    <div th:replace="~{fragments/sidebar :: sidebar('admin-verifications')}"></div>
+    <div class="hx-main">
+    <h3 class="mb-4">Artist Verification Requests <span class="small text-white-50">— PBI-10</span></h3>
+    <div class="row g-3">
+        <div class="col-md-6" th:each="p : ${profiles}">
+            <div class="hx-card">
+                <h5 th:text="${p.stageName}">Stage name</h5>
+                <p class="text-white-50 small mb-2" th:text="${p.user.email}">email</p>
+                <p th:if="${p.bio}" th:text="${p.bio}" class="mb-2">bio</p>
+                <p class="small mb-1" th:if="${p.portfolioLink}">
+                    <span class="text-white-50">Portfolio:</span>
+                    <a th:href="${p.portfolioLink}" th:text="${p.portfolioLink}" target="_blank" rel="noopener">link</a>
+                </p>
+                <p class="small mb-3" th:if="${p.contactNumber}">
+                    <span class="text-white-50">Contact:</span> <span th:text="${p.contactNumber}">number</span>
+                </p>
+                <div class="d-flex gap-2">
+                    <form th:action="@{'/admin/artist-verifications/' + ${p.id} + '/approve'}" method="post">
+                        <button class="btn btn-hx-primary btn-sm">Approve</button>
+                    </form>
+                    <button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="modal"
+                            th:attr="data-bs-target='#reject' + ${p.id}">Reject</button>
+                </div>
+                <div class="modal fade" th:id="'reject' + ${p.id}" tabindex="-1">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content p-2 text-start">
+                            <div class="modal-header border-0"><h6 class="modal-title">Reject verification</h6></div>
+                            <form th:action="@{'/admin/artist-verifications/' + ${p.id} + '/reject'}" method="post">
+                                <div class="modal-body">
+                                    <label class="form-label">Reason</label>
+                                    <input type="text" name="reason" class="form-control" required/>
+                                </div>
+                                <div class="modal-footer border-0">
+                                    <button type="submit" class="btn btn-sm btn-danger">Reject</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <p th:if="${#lists.isEmpty(profiles)}" class="text-white-50">No pending requests.</p>
+    </div>
+    </div>
+</div>
+<div th:replace="~{fragments/footer :: scripts}"></div>
+</body>
+</html>

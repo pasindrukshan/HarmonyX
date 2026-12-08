@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Advertiser Dashboard')}"></head>
+<body>
+<div class="hx-shell">
+    <div th:replace="~{fragments/sidebar :: sidebar('advertiser')}"></div>
+    <div class="hx-main">
+    <h3 class="mb-4">Advertiser Dashboard</h3>
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="hx-card hx-stat"><div class="value" th:text="${totalListeners}">0</div><div class="label">Total listeners on HarmonyX</div></div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-5">
+            <div class="hx-card">
+                <h6 class="mb-3">Submit a campaign <span class="small text-white-50">— PBI-18/19</span></h6>
+                <form th:action="@{/advertiser/campaigns}" method="post">
+                    <div class="mb-2">
+                        <label class="form-label">Campaign name</label>
+                        <input type="text" name="name" class="form-control" required/>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Budget (USD)</label>
+                        <input type="number" step="0.01" name="budget" class="form-control" required/>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Target genre</label>
+                        <select name="targetGenreId" class="form-select">
+                            <option value="">Any genre</option>
+                            <option th:each="g : ${genres}" th:value="${g.id}" th:text="${g.name}"></option>
+                        </select>
+                    </div>
+                    <button class="btn btn-hx-primary w-100">Submit for review</button>
+                </form>
+            </div>
+        </div>
+        <div class="col-md-7">
+            <div class="hx-card">
+                <h6 class="mb-3">My campaigns <span class="small text-white-50">— PBI-20</span></h6>
+                <table class="table hx-table align-middle mb-0">
+                    <thead><tr><th>Name</th><th>Budget</th><th>Impressions</th><th>Clicks</th><th>Status</th></tr></thead>
+                    <tbody>
+                    <tr th:each="c : ${campaigns}">
+                        <td th:text="${c.name}">name</td>
+                        <td th:text="${c.budget}">budget</td>
+                        <td th:text="${c.impressions}">0</td>
+                        <td th:text="${c.clicks}">0</td>
+                        <td><span class="hx-badge" th:classappend="'hx-badge-' + ${#strings.toLowerCase(c.status)}" th:text="${c.status}"></span></td>
+                    </tr>
+                    </tbody>
+                </table>
+                <p th:if="${#lists.isEmpty(campaigns)}" class="text-white-50 mb-0">No campaigns yet.</p>
+            </div>
+        </div>
+    </div>
+    </div>
+</div>
+<div th:replace="~{fragments/footer :: scripts}"></div>
+</body>
+</html>

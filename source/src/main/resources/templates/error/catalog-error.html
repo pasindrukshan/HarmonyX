@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Not found')}"></head>
+<body>
+<nav th:replace="~{fragments/navbar :: navbar}"></nav>
+<div class="container py-5">
+    <div class="hx-card hx-auth-card text-center">
+        <div class="fs-1 mb-2">🔍</div>
+        <h3>That didn't work</h3>
+        <p class="text-white-50" th:text="${message}">Not found.</p>
+        <a href="/" class="btn btn-hx-outline w-100">Back to HarmonyX</a>
+    </div>
+</div>
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

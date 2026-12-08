@@ -1,0 +1,25 @@
+# Compiled output
+target/
+build/
+*.class
+*.jar
+*.war
+
+# IDE settings
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# Logs & OS files
+logs/
+*.log
+.DS_Store
+Thumbs.db
+
+# Environment / Secrets (IMPORTANT)
+.env
+application.properties
+application.yml

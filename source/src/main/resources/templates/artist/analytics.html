@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Artist Analytics')}"></head>
+<body>
+<div class="hx-shell">
+    <div th:replace="~{fragments/sidebar :: sidebar('artist-analytics')}"></div>
+    <div class="hx-main">
+    <h3 class="mb-4">Analytics <span class="small text-white-50">— PBI-07</span></h3>
+    <div class="row g-3">
+        <div class="col-6 col-md-4">
+            <div class="hx-card hx-stat"><div class="value" th:text="${analytics.totalSongs}">0</div><div class="label">Tracks</div></div>
+        </div>
+        <div class="col-6 col-md-4">
+            <div class="hx-card hx-stat"><div class="value" th:text="${analytics.totalPlays}">0</div><div class="label">Total plays</div></div>
+        </div>
+        <div class="col-12 col-md-4">
+            <div class="hx-card hx-stat">
+                <div class="value" style="font-size:1.2rem" th:text="${analytics.topSong != null ? analytics.topSong.title : '—'}">Top song</div>
+                <div class="label">Most played track</div>
+            </div>
+        </div>
+    </div>
+    </div>
+</div>
+<div th:replace="~{fragments/footer :: scripts}"></div>
+</body>
+</html>

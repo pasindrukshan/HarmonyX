@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Verification sent')}"></head>
+<body>
+<nav th:replace="~{fragments/navbar :: navbar}"></nav>
+<div class="container">
+    <div class="hx-card hx-auth-card text-center">
+        <div class="fs-1 mb-2">📬</div>
+        <h3>Check your inbox</h3>
+        <p class="text-white-50">If <strong th:text="${email}"></strong> matches a pending account, a new verification link is on its way.</p>
+        <a href="/login" class="btn btn-hx-outline w-100">Back to login</a>
+    </div>
+</div>
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

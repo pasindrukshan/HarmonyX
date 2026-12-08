@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Create your account')}"></head>
+<body>
+<div class="hx-auth-split">
+    <div th:replace="~{fragments/auth-brand :: panel}"></div>
+
+    <div class="hx-auth-form-panel">
+        <div style="width:380px;">
+            <h2 class="mb-1">Create your account</h2>
+            <p class="text-white-50 mb-4">UC-01 · Register Listener Account</p>
+
+            <div th:if="${formError}" class="alert alert-hx-error py-2 mb-3" th:text="${formError}"></div>
+
+            <form th:action="@{/register}" th:object="${registrationForm}" method="post">
+                <div class="mb-3">
+                    <label class="form-label">Full name</label>
+                    <input type="text" th:field="*{fullName}" class="form-control" required/>
+                    <div class="text-danger small mt-1" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input type="email" th:field="*{email}" class="form-control" required/>
+                    <div class="text-danger small mt-1" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Password</label>
+                    <input type="password" th:field="*{password}" class="form-control" required minlength="8"/>
+                    <div class="text-danger small mt-1" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+                    <div class="form-text text-white-50">At least 8 characters.</div>
+                </div>
+                <div class="form-check mb-3 pt-2" style="border-top:1px solid var(--hx-border);">
+                    <input class="form-check-input" type="checkbox" th:field="*{wantsArtist}" id="wantsArtist"
+                           onchange="document.getElementById('artistFields').hidden = !this.checked;
+                                     document.querySelectorAll('#artistFields [data-required]').forEach(
+                                         function(el){ el.required = document.getElementById('wantsArtist').checked; });"/>
+                    <label class="form-check-label small" for="wantsArtist">
+                        I'd also like to register as an independent artist
+                    </label>
+                </div>
+
+                <div id="artistFields" th:hidden="${!registrationForm.wantsArtist}"
+                     class="mb-3 p-3" style="background:var(--hx-bg-elevated);border-radius:var(--hx-radius-sm);">
+                    <p class="small text-white-50 mb-3">
+                        Reviewed by HarmonyX admins before upload access is granted (PBI-05/PBI-10) — you can use
+                        your account as a listener in the meantime.
+                    </p>
+                    <div class="mb-2">
+                        <label class="form-label">Stage name</label>
+                        <input type="text" th:field="*{stageName}" class="form-control" data-required/>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Portfolio link</label>
+                        <input type="url" th:field="*{portfolioLink}" class="form-control"
+                               placeholder="SoundCloud, YouTube, website..." data-required/>
+                    </div>
+                    <div class="mb-1">
+                        <label class="form-label">Contact number</label>
+                        <input type="tel" th:field="*{contactNumber}" class="form-control" data-required/>
+                    </div>
+                </div>
+
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" th:field="*{acceptTerms}" id="acceptTerms"/>
+                    <label class="form-check-label small text-white-50" for="acceptTerms">
+                        I agree to the platform terms and privacy conditions.
+                    </label>
+                </div>
+                <button type="submit" class="btn btn-hx-primary w-100">Create account</button>
+            </form>
+            <p class="text-center text-white-50 mt-4 mb-0">
+                Already have an account? <a href="/login" style="font-weight:600;">Log in</a>
+            </p>
+        </div>
+    </div>
+</div>
+<div th:replace="~{fragments/footer :: scripts}"></div>
+</body>
+</html>

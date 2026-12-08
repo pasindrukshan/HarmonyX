@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review CRUD Report</title>
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f6fb; --surface:#ffffff; --surface-2:#eeeef7; --border:#e0e0ee;
+  --text:#16162b; --text-muted:#55556f; --text-faint:#8a8aa3;
+  --accent:#7c3aed; --accent-2:#db2777;
+  --code-bg:#14152b; --code-text:#e8e8f5; --code-border:#2a2b4a;
+  --success:#15803d; --success-bg:#dcfce7; --warning:#b45309; --warning-bg:#fef3c7; --danger:#dc2626; --danger-bg:#fee2e2;
+  --radius:14px; --radius-sm:8px;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --sans: "Inter", system-ui, -apple-system, sans-serif;
+  --display: "Sora", var(--sans);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg:#0f1020; --surface:#171933; --surface-2:#1b1d3d; --border:rgba(255,255,255,.09);
+    --text:#f1f1fb; --text-muted:#a8a9c6; --text-faint:#6f7096;
+    --accent:#a78bfa; --accent-2:#f472b6;
+    --code-bg:#0a0b18; --code-text:#d9daf5; --code-border:rgba(255,255,255,.08);
+    --success:#4ade80; --success-bg:rgba(74,222,128,.14); --warning:#fbbf24; --warning-bg:rgba(251,191,36,.14);
+    --danger:#f87171; --danger-bg:rgba(248,113,113,.14);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg:#0f1020; --surface:#171933; --surface-2:#1b1d3d; --border:rgba(255,255,255,.09);
+  --text:#f1f1fb; --text-muted:#a8a9c6; --text-faint:#6f7096;
+  --accent:#a78bfa; --accent-2:#f472b6;
+  --code-bg:#0a0b18; --code-text:#d9daf5; --code-border:rgba(255,255,255,.08);
+  --success:#4ade80; --success-bg:rgba(74,222,128,.14); --warning:#fbbf24; --warning-bg:rgba(251,191,36,.14);
+  --danger:#f87171; --danger-bg:rgba(248,113,113,.14);
+  color-scheme: dark;
+}
+
+*{box-sizing:border-box;}
+body{
+  margin:0; background:var(--bg); color:var(--text); font-family:var(--sans);
+  font-size:16px; line-height:1.65; -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4{font-family:var(--display); letter-spacing:-0.01em; text-wrap:balance; color:var(--text); margin:0;}
+p{max-width:70ch; margin:0;}
+code, .mono{font-family:var(--mono);}
+a{color:var(--accent);}
+a:hover{color:var(--accent-2);}
+
+.page{ max-width:880px; margin:0 auto; padding:48px clamp(20px,4vw,64px) 96px; }
+
+.eyebrow{
+  font-family:var(--mono); font-size:12px; font-weight:600; letter-spacing:.05em;
+  color:var(--accent); text-transform:uppercase; display:block; margin-bottom:10px;
+}
+.cover{ margin-bottom:44px; padding-bottom:28px; border-bottom:1px solid var(--border); }
+.cover h1{ font-size:clamp(1.9rem,4vw,2.5rem); margin-bottom:10px; font-weight:800; }
+.cover .sub{ color:var(--text-muted); font-size:1.05rem; max-width:62ch; margin-bottom:22px; }
+.badges{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:22px; }
+.badge{
+  font-family:var(--mono); font-size:12px; padding:5px 11px; border-radius:99px;
+  border:1px solid var(--border); color:var(--text-muted); background:var(--surface);
+}
+.owner-card{
+  display:flex; gap:16px; align-items:center; padding:16px 20px; border-radius:var(--radius);
+  background:var(--surface-2); border:1px solid var(--border);
+}
+.owner-card .mark{ width:38px; height:38px; border-radius:11px; flex:0 0 auto;
+  background:linear-gradient(135deg,#8b5cf6,#ec4899); }
+.owner-card .who{ font-weight:700; font-size:15px; }
+.owner-card .id{ font-family:var(--mono); font-size:12.5px; color:var(--text-muted); }
+.owner-card .role{ font-size:12.5px; color:var(--accent); font-weight:600; margin-top:2px;}
+
+section{ margin-bottom:52px; }
+section h2{ font-size:1.5rem; margin-bottom:6px; display:flex; align-items:center; gap:10px; }
+section h2 .num{ font-family:var(--mono); color:var(--text-faint); font-weight:600; font-size:0.8em; }
+section > .lede{ color:var(--text-muted); margin-bottom:20px; max-width:68ch; }
+h3{ font-size:1.1rem; margin:26px 0 10px; }
+h4{ font-size:0.95rem; margin:18px 0 6px; }
+
+table{ width:100%; border-collapse:collapse; font-size:13.5px; }
+th, td{ text-align:left; padding:9px 12px; border-bottom:1px solid var(--border); vertical-align:top; }
+th{ font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--text-faint); font-weight:700; }
+.tbl-wrap{ overflow-x:auto; border:1px solid var(--border); border-radius:var(--radius); margin:14px 0 22px; }
+.tbl-wrap table{ margin:0; }
+.tbl-wrap th:first-child, .tbl-wrap td:first-child{ padding-left:16px; }
+
+pre{
+  background:var(--code-bg); color:var(--code-text); border:1px solid var(--code-border);
+  border-radius:var(--radius); padding:14px 16px; overflow-x:auto; font-size:12.5px; line-height:1.6;
+  margin:12px 0 20px;
+}
+pre code{ font-family:var(--mono); }
+.tok-kw{color:#c792ea;} .tok-str{color:#a6e3a1;} .tok-com{color:#7a7a99;} .tok-fn{color:#82aaff;}
+
+.op-card{ border:1px solid var(--border); border-radius:var(--radius); background:var(--surface); margin:16px 0; overflow:hidden; }
+.op-head{ display:flex; align-items:center; gap:12px; padding:14px 18px; border-bottom:1px solid var(--border); }
+.op-letter{
+  width:34px; height:34px; border-radius:9px; flex:0 0 auto; display:flex; align-items:center; justify-content:center;
+  font-family:var(--display); font-weight:800; font-size:15px; color:#fff;
+}
+.op-create .op-letter{ background:#16a34a; } .op-read .op-letter{ background:#2563eb; }
+.op-update .op-letter{ background:#d97706; } .op-delete .op-letter{ background:#dc2626; }
+.op-title{ font-weight:700; font-size:15px; }
+.op-meta{ font-size:12.5px; color:var(--text-muted); margin-top:1px; }
+.op-body{ padding:16px 18px; }
+
+.pill{ display:inline-block; padding:2px 9px; border-radius:99px; font-size:11px; font-weight:700; font-family:var(--mono); }
+.pill-get{ background:#dbeafe; color:#1d4ed8; } .pill-post{ background:#dcfce7; color:#15803d; }
+
+.status-approved{ background:var(--success-bg); color:var(--success); }
+.status-pending{ background:var(--warning-bg); color:var(--warning); }
+.status-rejected{ background:var(--danger-bg); color:var(--danger); }
+.status-chip{ display:inline-block; padding:2px 9px; border-radius:99px; font-size:11px; font-weight:700; }
+
+.callout{ padding:14px 16px; border-radius:var(--radius); border:1px solid var(--border); background:var(--surface); margin:18px 0; border-left:3px solid var(--accent); }
+.callout.warn{ border-left-color:var(--warning); }
+.callout p{ font-size:14px; color:var(--text-muted); max-width:none; }
+.callout p b{ color:var(--text); }
+
+figure{ margin:20px 0 8px; }
+figure svg{ max-width:100%; height:auto; display:block; }
+figcaption{ font-size:12.5px; color:var(--text-faint); margin-top:8px; }
+.diagram-frame{ border:1px solid var(--border); border-radius:var(--radius); padding:20px; background:var(--surface); overflow-x:auto; }
+
+.steps{ counter-reset:step; list-style:none; padding:0; margin:14px 0 0; }
+.steps li{ counter-increment:step; position:relative; padding-left:38px; margin-bottom:14px; font-size:14px; }
+.steps li::before{
+  content:counter(step); position:absolute; left:0; top:0; width:26px; height:26px; border-radius:99px;
+  background:var(--accent); color:#fff; font-family:var(--mono); font-weight:700; font-size:12px;
+  display:flex; align-items:center; justify-content:center;
+}
+.steps b{ color:var(--text); }
+.steps .detail{ color:var(--text-muted); display:block; margin-top:2px; }
+
+.creds{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px; }
+.cred-card{ padding:12px 14px; border-radius:var(--radius-sm); background:var(--surface-2); border:1px solid var(--border); }
+.cred-card .role{ font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--text-faint); font-weight:700; margin-bottom:4px; }
+.cred-card .val{ font-family:var(--mono); font-size:13px; }
+
+hr.sep{ border:none; border-top:1px solid var(--border); margin:44px 0; }
+
+@media (max-width:700px){
+  .creds{ grid-template-columns:1fr; }
+}
+
+@media print {
+  :root{ --bg:#ffffff; --surface:#ffffff; }
+  body{ font-size:12px; }
+  a{ color:inherit; text-decoration:underline; }
+  .op-card, .tbl-wrap, pre, .diagram-frame, .callout{ break-inside:avoid; }
+  section{ break-inside:avoid-page; }
+}
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <div class="cover">
+    <span class="eyebrow">SE2030 Software Engineering &middot; Group MLB-WEB3G-05</span>
+    <h1>Song Review CRUD — PBI-04</h1>
+    <p class="sub">A full create / read / update / delete feature added to the recommendation module so it has a
+      demonstrable CRUD surface, built around a listener review-and-rating system with a moderated approval
+      workflow and a new Review Manager role.</p>
+    <div class="badges">
+      <span class="badge">Create</span>
+      <span class="badge">Read</span>
+      <span class="badge">Update</span>
+      <span class="badge">Delete</span>
+      <span class="badge">New role: REVIEW_MANAGER</span>
+    </div>
+    <div class="owner-card">
+      <div class="mark"></div>
+      <div>
+        <div class="who">Premathilaka I D T P <span class="id">IT25104091</span></div>
+        <div class="role">Recommendation Engine, Behaviour Tracking, Artist Analytics Dashboard</div>
+      </div>
+    </div>
+  </div>
+
+  <section id="why">
+    <h2><span class="num">01</span>Why this was added</h2>
+    <p class="lede">The recommendation and analytics module (UC-04, PBI-04, PBI-07) as originally built was
+      entirely <b>read-only</b>: it computes rankings and stats from data other modules create. There was no
+      Create, Update, or Delete operation of its own to demonstrate. Reviews close that gap, and they're not a
+      bolt-on — UC-04's own flow already lists <span class="mono">"plays, skips, favourites, searches..."</span>
+      as the behaviour data recommendations should use. A review is exactly that kind of signal, and the insights
+      it produces are genuinely useful material for a sprint retro.</p>
+  </section>
+
+  <section id="matrix">
+    <h2><span class="num">02</span>The CRUD matrix</h2>
+    <p class="lede">One entity, <span class="mono">SongReview</span>, with four operations exercised by two
+      different actors — a listener manages their own review, a Review Manager (new role) manages everyone's.</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Op</th><th>Actor</th><th>Trigger</th><th>Endpoint</th><th>Effect</th></tr></thead>
+        <tbody>
+          <tr><td><b>Create</b></td><td>Listener</td><td>"Leave a review" form on a song page</td>
+              <td><span class="pill pill-post">POST</span> <span class="mono">/songs/{id}/reviews</span></td>
+              <td>New row, status <span class="status-chip status-pending">PENDING</span></td></tr>
+          <tr><td><b>Read</b></td><td>Everyone / Review Manager</td><td>Song page · Pending Queue · All Reviews · Insights</td>
+              <td><span class="pill pill-get">GET</span> <span class="mono">/songs/{id}</span>, <span class="mono">/reviews/queue</span>, <span class="mono">/reviews/all</span>, <span class="mono">/reviews/insights</span></td>
+              <td>Approved reviews public; all statuses visible to the manager</td></tr>
+          <tr><td><b>Update</b></td><td>Listener (own) / Review Manager</td><td>Edit form / Approve or Reject buttons</td>
+              <td><span class="pill pill-post">POST</span> <span class="mono">/songs/{id}/reviews/{id}/edit</span>, <span class="mono">/reviews/{id}/approve</span>, <span class="mono">/reviews/{id}/reject</span></td>
+              <td>Edit resets to PENDING; approve/reject sets final status + note</td></tr>
+          <tr><td><b>Delete</b></td><td>Listener (own) / Review Manager (any)</td><td>Delete button on the song page / Remove on All Reviews</td>
+              <td><span class="pill pill-post">POST</span> <span class="mono">/songs/{id}/reviews/{id}/delete</span>, <span class="mono">/reviews/{id}/remove</span></td>
+              <td>Row permanently removed</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="model">
+    <h2><span class="num">03</span>Data model</h2>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">id</td><td class="mono">Long</td><td>Primary key</td></tr>
+          <tr><td class="mono">song</td><td class="mono">Song</td><td>ManyToOne — the reviewed track</td></tr>
+          <tr><td class="mono">reviewer</td><td class="mono">User</td><td>ManyToOne — must be a LISTENER</td></tr>
+          <tr><td class="mono">rating</td><td class="mono">int</td><td>1–5, validated server-side</td></tr>
+          <tr><td class="mono">comment</td><td class="mono">String</td><td>Optional, max 1000 chars</td></tr>
+          <tr><td class="mono">status</td><td class="mono">PENDING / APPROVED / REJECTED</td><td>Drives visibility</td></tr>
+          <tr><td class="mono">moderatorNote</td><td class="mono">String</td><td>Set on approve/reject</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:13.5px;color:var(--text-muted);">One unique constraint — <span class="mono">(song_id, reviewer_id)</span> —
+      enforces one review per listener per song at the database level, not just in application code.</p>
+  </section>
+
+  <section id="flow">
+    <h2><span class="num">04</span>Lifecycle of a review</h2>
+    <figure>
+      <div class="diagram-frame">
+        <svg viewBox="0 0 860 190" role="img" aria-label="A listener creates a review, which starts PENDING and is invisible to other listeners. The Review Manager either approves it, making it publicly readable, or rejects it with a note. At any point the listener can update their own review, which resets it to PENDING, or delete it. The Review Manager can also remove any review directly." style="color:var(--text-muted)">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0 0 L10 5 L0 10 z" fill="currentColor"/>
+            </marker>
+          </defs>
+          <rect x="20" y="70" width="150" height="50" rx="10" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <text x="95" y="100" text-anchor="middle" font-size="12.5" fill="var(--text)">Listener creates</text>
+
+          <line x1="170" y1="95" x2="234" y2="95" stroke="currentColor" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+          <rect x="236" y="65" width="150" height="60" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+          <text x="311" y="90" text-anchor="middle" font-size="12" font-weight="600" fill="#92400e">PENDING</text>
+          <text x="311" y="106" text-anchor="middle" font-size="10.5" fill="#92400e">not public yet</text>
+
+          <line x1="386" y1="80" x2="450" y2="42" stroke="currentColor" stroke-width="1.5" marker-end="url(#arrow)"/>
+          <text x="418" y="55" text-anchor="middle" font-size="10.5">approve</text>
+          <line x1="386" y1="110" x2="450" y2="148" stroke="currentColor" stroke-width="1.5" marker-end="url(#arrow)"/>
+          <text x="418" y="140" text-anchor="middle" font-size="10.5">reject + note</text>
+
+          <rect x="452" y="12" width="150" height="56" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+          <text x="527" y="36" text-anchor="middle" font-size="12" font-weight="600" fill="#166534">APPROVED</text>
+          <text x="527" y="52" text-anchor="middle" font-size="10.5" fill="#166534">shown on song page</text>
+
+          <rect x="452" y="120" width="150" height="56" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+          <text x="527" y="144" text-anchor="middle" font-size="12" font-weight="600" fill="#991b1b">REJECTED</text>
+          <text x="527" y="160" text-anchor="middle" font-size="10.5" fill="#991b1b">listener sees the note</text>
+
+          <line x1="602" y1="40" x2="666" y2="40" stroke="currentColor" stroke-width="1.5" marker-end="url(#arrow)"/>
+          <line x1="602" y1="148" x2="666" y2="148" stroke="currentColor" stroke-width="1.5" marker-end="url(#arrow)"/>
+          <text x="634" y="32" text-anchor="middle" font-size="10.5">manager remove</text>
+          <text x="634" y="140" text-anchor="middle" font-size="10.5">manager remove</text>
+
+          <rect x="668" y="70" width="150" height="50" rx="10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <text x="743" y="100" text-anchor="middle" font-size="12" fill="var(--text)">Deleted</text>
+
+          <path d="M 311 65 C 250 -6, 200 -6, 145 62" fill="none" stroke="currentColor" stroke-width="1.3" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+          <text x="228" y="8" text-anchor="middle" font-size="10.5">listener edits own review → back to PENDING</text>
+        </svg>
+      </div>
+      <figcaption>Fig. 1 — Every state change is one of the four CRUD operations: creation, the manager's two
+        update paths, and deletion from either side.</figcaption>
+    </figure>
+  </section>
+
+  <section id="ops">
+    <h2><span class="num">05</span>Operation walkthroughs</h2>
+
+    <div class="op-card op-create">
+      <div class="op-head">
+        <span class="op-letter">C</span>
+        <div><div class="op-title">Create — submit a review</div><div class="op-meta">ReviewController.submit() → ReviewService.submit()</div></div>
+      </div>
+      <div class="op-body">
+        <p style="font-size:14px;">Guarded against a listener reviewing the same song twice — enforced in code
+          <i>and</i> by the database's unique constraint, so a race condition can't slip a duplicate through either.</p>
+        <pre><code><span class="tok-kw">if</span> (reviewRepository.findBySongAndReviewer(song, reviewer).isPresent()) {
+    <span class="tok-kw">throw new</span> ReviewException(<span class="tok-str">"You already reviewed this track..."</span>);
+}
+validateRating(rating);  <span class="tok-com">// must be 1-5</span>
+SongReview review = SongReview.builder()
+    .song(song).reviewer(reviewer).rating(rating).comment(comment)
+    .status(ReviewStatus.PENDING)
+    .build();
+<span class="tok-kw">return</span> reviewRepository.save(review);</code></pre>
+      </div>
+    </div>
+
+    <div class="op-card op-read">
+      <div class="op-head">
+        <span class="op-letter">R</span>
+        <div><div class="op-title">Read — four different views of the same table</div><div class="op-meta">CatalogController, ReviewManagerController</div></div>
+      </div>
+      <div class="op-body">
+        <p style="font-size:14px;">The same <span class="mono">song_review</span> table is read four different
+          ways depending on who's asking and why:</p>
+        <div class="tbl-wrap">
+          <table>
+            <tbody>
+              <tr><td class="mono">approvedFor(song)</td><td>Public song page — only APPROVED, everyone can see it</td></tr>
+              <tr><td class="mono">ownReview(song, user)</td><td>The logged-in listener's own review, any status</td></tr>
+              <tr><td class="mono">pendingQueue()</td><td>Review Manager's queue — oldest PENDING first</td></tr>
+              <tr><td class="mono">all()</td><td>Review Manager's full monitoring view — every status</td></tr>
+              <tr><td class="mono">insights()</td><td>Aggregated counts, average rating, top-rated songs</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="op-card op-update">
+      <div class="op-head">
+        <span class="op-letter">U</span>
+        <div><div class="op-title">Update — two different actors, two different meanings</div><div class="op-meta">ReviewService.update() / approve() / reject()</div></div>
+      </div>
+      <div class="op-body">
+        <p style="font-size:14px;">A listener editing their own review is treated as a new claim that needs
+          re-checking — it goes back to PENDING rather than silently staying APPROVED:</p>
+        <pre><code><span class="tok-kw">public void</span> <span class="tok-fn">update</span>(Long reviewId, User requester, <span class="tok-kw">int</span> rating, String comment) {
+    SongReview review = getOrThrow(reviewId);
+    requireOwner(review, requester);       <span class="tok-com">// 403-equivalent if not yours</span>
+    validateRating(rating);
+    review.setRating(rating);
+    review.setComment(comment);
+    review.setStatus(ReviewStatus.PENDING); <span class="tok-com">// re-review, don't grandfather it in</span>
+    reviewRepository.save(review);
+}</code></pre>
+        <p style="font-size:14px;">The Review Manager's update is a status decision, not a content edit — approve
+          or reject, each with an optional note the listener sees back on the song page.</p>
+      </div>
+    </div>
+
+    <div class="op-card op-delete">
+      <div class="op-head">
+        <span class="op-letter">D</span>
+        <div><div class="op-title">Delete — self-service and moderator takedown</div><div class="op-meta">ReviewService.deleteOwn() / removeByManager()</div></div>
+      </div>
+      <div class="op-body">
+        <p style="font-size:14px;">A listener can delete their own review at any time (no need to wait for a
+          decision). Separately, the Review Manager can remove <i>any</i> review from the "All Reviews" screen —
+          including an already-approved one, for content found objectionable after the fact.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="rbac">
+    <h2><span class="num">06</span>Access control</h2>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Path</th><th>Who</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">/songs/{id}</td><td>Everyone — reviews render as public content</td></tr>
+          <tr><td class="mono">/songs/*/reviews/**</td><td>LISTENER or ADMIN — checked <i>before</i> the general <span class="mono">/songs/**</span> permit-all rule</td></tr>
+          <tr><td class="mono">/reviews/**</td><td>REVIEW_MANAGER or ADMIN</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout">
+      <p><b>A new role, not a reused one:</b> MODERATOR already exists for content-upload review (Rameen's part).
+        REVIEW_MANAGER is deliberately separate — different queue, different data, different meeting the insights
+        feed into. Adding it meant widening <span class="mono">Role</span> (a Java enum) and, since roles are
+        stored as a native MySQL <span class="mono">ENUM</span> column, manually running
+        <span class="mono">ALTER TABLE app_user MODIFY COLUMN role ENUM(...)</span> on the live database —
+        Hibernate's schema auto-update does not widen an existing enum column by itself.</p>
+    </div>
+  </section>
+
+  <section id="testing">
+    <h2><span class="num">07</span>A bug found while testing</h2>
+    <p class="lede">Submitting a duplicate review threw <span class="mono">ReviewException</span> straight past the
+      controller, which had no handler for it — the result was a raw HTTP 500 with a JSON error body instead of a
+      usable page.</p>
+    <div class="callout warn">
+      <p><b>Fix:</b> each write endpoint now catches <span class="mono">ReviewException</span> and carries the
+        message across the redirect with <span class="mono">RedirectAttributes.addFlashAttribute</span>, which the
+        song page reads back as <span class="mono">reviewError</span> and renders as a normal inline alert —
+        the same pattern the account and artist modules already use for validation errors. Verified live: duplicate
+        submission now redirects back to the song page with "You already reviewed this track..." instead of a 500.</p>
+    </div>
+  </section>
+
+  <section id="demo">
+    <h2><span class="num">08</span>Live demo script</h2>
+    <p class="lede">A five-minute walkthrough that hits all four operations in order.</p>
+    <ol class="steps">
+      <li><b>Log in as the listener</b> and open any song without a review yet.
+        <span class="detail">Show the empty "Leave a review" form — this is the Create surface.</span></li>
+      <li><b>Submit a rating and comment.</b>
+        <span class="detail">Point out the status badge switches to PENDING immediately — it's not visible to other
+          listeners yet. Try submitting again to show the duplicate guard.</span></li>
+      <li><b>Log in as the Review Manager</b> and open the Pending Queue.
+        <span class="detail">The new review is there with the reviewer's name, rating, and comment.</span></li>
+      <li><b>Approve it</b>, then go back to the song page (as anyone, or logged out).
+        <span class="detail">The review is now publicly visible — this is the Update operation changing what Read returns.</span></li>
+      <li><b>Open Insights</b> and point at the total/average numbers changing.
+        <span class="detail">This is the "recommend improvements from the data" angle.</span></li>
+      <li><b>Back as the listener, edit the review.</b>
+        <span class="detail">Status flips back to PENDING — show it's now missing from the public song page again
+          until re-approved.</span></li>
+      <li><b>Delete it</b> from either side — listener's own delete, or the manager's Remove on All Reviews.
+        <span class="detail">Completes Delete; refresh the song page to show it's gone.</span></li>
+    </ol>
+
+    <div class="creds">
+      <div class="cred-card"><div class="role">Listener</div><div class="val">listener@harmonyx.local / Listener@123</div></div>
+      <div class="cred-card"><div class="role">Review Manager</div><div class="val">reviews@harmonyx.local / Review@123</div></div>
+    </div>
+  </section>
+
+  <hr class="sep"/>
+
+  <section id="files" style="margin-bottom:0;">
+    <h2><span class="num">09</span>New files, for reference</h2>
+    <div class="tbl-wrap">
+      <table>
+        <tbody>
+          <tr><td class="mono">review/SongReview.java</td><td>Entity</td></tr>
+          <tr><td class="mono">review/ReviewStatus.java</td><td>Enum</td></tr>
+          <tr><td class="mono">review/SongReviewRepository.java</td><td>Spring Data JPA repository</td></tr>
+          <tr><td class="mono">review/ReviewService.java</td><td>All four CRUD operations + insights</td></tr>
+          <tr><td class="mono">review/ReviewException.java</td><td>Validation/ownership errors</td></tr>
+          <tr><td class="mono">review/ReviewInsights.java</td><td>Aggregation result record</td></tr>
+          <tr><td class="mono">review/ReviewController.java</td><td>Listener-facing endpoints</td></tr>
+          <tr><td class="mono">review/ReviewManagerController.java</td><td>Manager-facing endpoints</td></tr>
+          <tr><td class="mono">templates/review/queue.html, all.html, insights.html</td><td>Manager screens</td></tr>
+          <tr><td class="mono">common/Role.java</td><td>+REVIEW_MANAGER</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>

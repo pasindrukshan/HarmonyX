@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('My Playlists')}"></head>
+<body>
+<div class="hx-shell">
+    <div th:replace="~{fragments/sidebar :: sidebar('playlists')}"></div>
+    <div class="hx-main">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="mb-0">My Playlists</h3>
+        <button class="btn btn-hx-primary" data-bs-toggle="modal" data-bs-target="#createModal">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="me-1"><path d="M12 5v14M5 12h14"/></svg> New playlist
+        </button>
+    </div>
+    <div class="row g-3">
+        <div class="col-md-4" th:each="p : ${playlists}">
+            <div class="hx-card hx-hover position-relative">
+                <h5 th:text="${p.name}">Name</h5>
+                <p class="text-white-50 small" th:text="${p.description}">description</p>
+                <p class="text-white-50 small mb-0" th:text="${#lists.size(p.songs)} + ' songs · ' + (${p.public} ? 'Public' : 'Private')"></p>
+                <a th:href="@{'/playlists/' + ${p.id}}" class="stretched-link"></a>
+            </div>
+        </div>
+        <p th:if="${#lists.isEmpty(playlists)}" class="text-white-50">No playlists yet — create your first one.</p>
+    </div>
+    </div>
+</div>
+
+<div class="modal fade" id="createModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content p-2">
+            <div class="modal-header border-0"><h5 class="modal-title">New playlist</h5></div>
+            <form th:action="@{/playlists}" method="post">
+                <div class="modal-body">
+                    <div class="mb-2">
+                        <label class="form-label">Name</label>
+                        <input type="text" name="name" class="form-control" required/>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Description</label>
+                        <input type="text" name="description" class="form-control"/>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="isPublic" value="true" id="pub"/>
+                        <label class="form-check-label small text-white-50" for="pub">Make public (shareable)</label>
+                    </div>
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="submit" class="btn btn-hx-primary btn-sm">Create</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<div th:replace="~{fragments/footer :: scripts}"></div>
+</body>
+</html>

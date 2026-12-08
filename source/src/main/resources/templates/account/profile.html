@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Edit Profile')}"></head>
+<body>
+<div class="hx-shell">
+    <div th:replace="~{fragments/sidebar :: sidebar('account')}"></div>
+    <div class="hx-main">
+        <div class="hx-card hx-auth-card">
+            <h4 class="mb-3">Edit profile</h4>
+            <div th:if="${saved}" class="alert alert-hx-success py-2">Profile updated.</div>
+            <div th:if="${formError}" class="alert alert-hx-error py-2" th:text="${formError}"></div>
+            <form th:action="@{/account/profile}" th:object="${accountUpdateForm}" method="post">
+                <div class="mb-3">
+                    <label class="form-label">Full name</label>
+                    <input type="text" th:field="*{fullName}" class="form-control" required/>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input type="email" th:field="*{email}" class="form-control" required/>
+                </div>
+                <button type="submit" class="btn btn-hx-primary w-100">Save changes</button>
+            </form>
+        </div>
+    </div>
+</div>
+<div th:replace="~{fragments/footer :: scripts}"></div>
+</body>
+</html>

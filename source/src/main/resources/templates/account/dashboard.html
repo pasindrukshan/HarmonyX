@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('My Account')}"></head>
+<body>
+<div class="hx-shell">
+    <div th:replace="~{fragments/sidebar :: sidebar('account')}"></div>
+    <div class="hx-main">
+        <h3 class="mb-4">My Account</h3>
+        <div class="row g-3">
+            <div class="col-md-8">
+                <div class="hx-card mb-3">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h5 th:text="${user.fullName}">Name</h5>
+                            <p class="text-white-50 mb-2" th:text="${user.email}">email</p>
+                            <span class="hx-badge hx-badge-role" th:text="${user.role}">ROLE</span>
+                            <span class="hx-badge hx-badge-active" th:text="${user.status}">STATUS</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="d-flex gap-2 flex-wrap">
+                    <a href="/account/profile" class="btn btn-hx-outline">Edit profile</a>
+                    <a href="/account/password" class="btn btn-hx-outline">Change password</a>
+                    <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteModal">
+                        Delete account
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content p-2">
+            <div class="modal-header border-0"><h5 class="modal-title">Delete your account?</h5></div>
+            <div class="modal-body text-white-50">This permanently removes your HarmonyX account. This cannot be undone.</div>
+            <div class="modal-footer border-0">
+                <button class="btn btn-hx-outline btn-sm" data-bs-dismiss="modal">Cancel</button>
+                <form th:action="@{/account/delete}" method="post">
+                    <button type="submit" class="btn btn-danger btn-sm">Yes, delete it</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="toast-container position-fixed top-0 end-0 p-3" style="z-index:1080;">
+    <div id="loginNotifToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="8000">
+        <div class="toast-header" style="background:var(--hx-card);color:var(--hx-text);border-bottom:1px solid var(--hx-border);">
+            <strong class="me-auto">🔔 Welcome back</strong>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+        <div class="toast-body" style="background:var(--hx-card);color:var(--hx-text);border:1px solid var(--hx-border);border-top:none;">
+            <span th:if="${unreadNotifications == 1}">You have 1 new notification.</span>
+            <span th:if="${unreadNotifications != null and unreadNotifications > 1}"
+                  th:text="'You have ' + ${unreadNotifications} + ' new notifications.'"></span>
+            <div class="mt-2"><a href="/notifications" class="btn btn-hx-primary btn-sm">View</a></div>
+        </div>
+    </div>
+</div>
+<script th:if="${unreadNotifications != null and unreadNotifications > 0}">
+    document.addEventListener('DOMContentLoaded', function () {
+        new bootstrap.Toast(document.getElementById('loginNotifToast')).show();
+    });
+</script>
+
+<div th:replace="~{fragments/footer :: scripts}"></div>
+</body>
+</html>

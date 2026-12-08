@@ -1,0 +1,134 @@
+<div th:fragment="sidebar(active)" class="hx-sidebar" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+    <div class="d-flex align-items-center justify-content-between" style="padding:6px 4px 18px;">
+        <a href="/" class="hx-brand" style="color:inherit;padding:0;">
+            <span class="hx-logo-mark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
+            <span class="hx-brand-text">HarmonyX</span>
+        </a>
+        <div class="dropdown">
+            <button type="button" class="btn btn-sm position-relative" data-bs-toggle="dropdown"
+                    style="background:transparent;border:1px solid var(--hx-border-strong);border-radius:9px;padding:6px 8px;color:var(--hx-text-muted);">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                <span th:if="${unreadNotifications != null and unreadNotifications > 0}"
+                      class="position-absolute top-0 start-100 translate-middle badge rounded-pill"
+                      style="background:var(--hx-primary-2);font-size:10px;" th:text="${unreadNotifications}">0</span>
+            </button>
+            <div class="dropdown-menu dropdown-menu-dark dropdown-menu-end p-2" style="width:300px;max-height:360px;overflow-y:auto;">
+                <div class="d-flex justify-content-between align-items-center px-2 pb-2 mb-1" style="border-bottom:1px solid var(--hx-border);">
+                    <span class="fw-semibold small">Notifications</span>
+                    <form th:if="${unreadNotifications != null and unreadNotifications > 0}" th:action="@{/notifications/mark-read}" method="post" class="m-0">
+                        <button type="submit" class="btn btn-sm p-0 border-0 text-decoration-underline" style="background:none;color:var(--hx-text-faint);font-size:11px;">Mark all read</button>
+                    </form>
+                </div>
+                <a th:each="n : ${recentNotifications}" th:href="${n.link != null ? n.link : '/notifications'}"
+                   class="dropdown-item small py-2" style="white-space:normal;"
+                   th:classappend="${!n.read} ? 'fw-semibold' : ''" th:text="${n.message}">message</a>
+                <p th:if="${recentNotifications == null or #lists.isEmpty(recentNotifications)}" class="small text-white-50 px-2 py-2 mb-0">Nothing yet.</p>
+                <a href="/notifications" class="dropdown-item small text-center py-2 mt-1" style="border-top:1px solid var(--hx-border);">View all</a>
+            </div>
+        </div>
+    </div>
+
+    <span class="hx-side-label">Discover</span>
+    <a href="/browse" class="hx-side-link" th:classappend="${active == 'browse'} ? 'active' : ''">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36 6.36-2.12Z"/></svg>
+        Browse
+    </a>
+    <a href="/recommendations" class="hx-side-link" sec:authorize="hasRole('LISTENER')" th:classappend="${active == 'recommendations'} ? 'active' : ''">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7z"/></svg>
+        For You
+    </a>
+
+    <span class="hx-side-label" sec:authorize="hasRole('LISTENER')">Library</span>
+    <a href="/playlists" class="hx-side-link" sec:authorize="hasRole('LISTENER')" th:classappend="${active == 'playlists'} ? 'active' : ''">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        Playlists
+    </a>
+
+    <span class="hx-side-label" sec:authorize="hasRole('ARTIST')">Artist Studio</span>
+    <a href="/artist/dashboard" class="hx-side-link" sec:authorize="hasRole('ARTIST')" th:classappend="${active == 'artist-dashboard'} ? 'active' : ''">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+        Overview
+    </a>
+    <a href="/artist/upload" class="hx-side-link" sec:authorize="hasRole('ARTIST')" th:classappend="${active == 'artist-upload'} ? 'active' : ''">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5-5 5 5M12 5v11"/></svg>
+        Upload Track
+    </a>
+    <a href="/artist/analytics" class="hx-side-link" sec:authorize="hasRole('ARTIST')" th:classappend="${active == 'artist-analytics'} ? 'active' : ''">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-4"/></svg>
+        Analytics
+    </a>
+    <a href="/artist/profile" class="hx-side-link" sec:authorize="hasRole('ARTIST')" th:classappend="${active == 'artist-profile'} ? 'active' : ''">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
+        Profile &amp; Verification
+    </a>
+
+    <span class="hx-side-label" sec:authorize="hasAnyRole('ADMIN','MODERATOR')">Moderation</span>
+    <a href="/moderation/songs" class="hx-side-link" sec:authorize="hasAnyRole('ADMIN','MODERATOR')" th:classappend="${active == 'moderation-songs'} ? 'active' : ''">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
+        Review Queue
+    </a>
+    <a href="/moderation/comments" class="hx-side-link" sec:authorize="hasAnyRole('ADMIN','MODERATOR')" th:classappend="${active == 'moderation-comments'} ? 'active' : ''">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        Comments
+    </a>
+
+    <span class="hx-side-label" sec:authorize="hasRole('ADMIN')">Platform</span>
+    <a href="/admin/users" class="hx-side-link" sec:authorize="hasRole('ADMIN')" th:classappend="${active == 'admin-users'} ? 'active' : ''">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Users
+    </a>
+    <a href="/admin/reports" class="hx-side-link" sec:authorize="hasRole('ADMIN')" th:classappend="${active == 'admin-reports'} ? 'active' : ''">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-4"/></svg>
+        Reports
+    </a>
+    <a href="/admin/artist-verifications" class="hx-side-link" sec:authorize="hasRole('ADMIN')" th:classappend="${active == 'admin-verifications'} ? 'active' : ''">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
+        Artist Verification
+    </a>
+    <a href="/admin/campaigns" class="hx-side-link" sec:authorize="hasRole('ADMIN')" th:classappend="${active == 'admin-campaigns'} ? 'active' : ''">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3Z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+        Ad Campaigns
+    </a>
+    <a href="/admin/tags" class="hx-side-link" sec:authorize="hasRole('ADMIN')" th:classappend="${active == 'admin-tags'} ? 'active' : ''">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m20.6 13.4-7.2 7.2a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8Z"/><circle cx="7" cy="7" r="1.4" fill="currentColor" stroke="none"/></svg>
+        Genre &amp; Mood Tags
+    </a>
+
+    <span class="hx-side-label" sec:authorize="hasAnyRole('REVIEW_MANAGER','ADMIN')">Review Manager</span>
+    <a href="/reviews/queue" class="hx-side-link" sec:authorize="hasAnyRole('REVIEW_MANAGER','ADMIN')" th:classappend="${active == 'reviews-queue'} ? 'active' : ''">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
+        Pending Queue
+    </a>
+    <a href="/reviews/all" class="hx-side-link" sec:authorize="hasAnyRole('REVIEW_MANAGER','ADMIN')" th:classappend="${active == 'reviews-all'} ? 'active' : ''">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        All Reviews
+    </a>
+    <a href="/reviews/insights" class="hx-side-link" sec:authorize="hasAnyRole('REVIEW_MANAGER','ADMIN')" th:classappend="${active == 'reviews-insights'} ? 'active' : ''">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-4"/></svg>
+        Insights
+    </a>
+
+    <span class="hx-side-label" sec:authorize="hasRole('ADVERTISER')">Advertise</span>
+    <a href="/advertiser/dashboard" class="hx-side-link" sec:authorize="hasRole('ADVERTISER')" th:classappend="${active == 'advertiser'} ? 'active' : ''">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3Z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+        Dashboard
+    </a>
+
+    <span class="hx-side-label">Account</span>
+    <a href="/account/dashboard" class="hx-side-link" th:classappend="${active == 'account'} ? 'active' : ''">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+        My Account
+    </a>
+
+    <div style="flex:1;"></div>
+
+    <div class="hx-sidebar-footer">
+        <div class="hx-avatar" th:text="${#strings.substring(#authentication.name,0,1)}">?</div>
+        <div style="flex:1;min-width:0;">
+            <div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" th:text="${#authentication.name}">user</div>
+            <form th:action="@{/logout}" method="post" style="margin:0;">
+                <button type="submit" style="background:none;border:none;padding:0;font-size:11px;color:var(--hx-text-faint);cursor:pointer;">Log out</button>
+            </form>
+        </div>
+    </div>
+</div>

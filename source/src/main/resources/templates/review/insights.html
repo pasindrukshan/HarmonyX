@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Review Insights')}"></head>
+<body>
+<div class="hx-shell">
+    <div th:replace="~{fragments/sidebar :: sidebar('reviews-insights')}"></div>
+    <div class="hx-main">
+    <h3 class="mb-4">Review Insights <span class="small text-white-50">— material for retros &amp; meetings</span></h3>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="hx-card hx-stat"><div class="value" th:text="${insights.totalReviews}">0</div><div class="label">Total reviews</div></div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="hx-card hx-stat"><div class="value" th:text="${insights.pendingReviews}">0</div><div class="label">Awaiting approval</div></div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="hx-card hx-stat"><div class="value" th:text="${insights.approvedReviews}">0</div><div class="label">Approved</div></div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="hx-card hx-stat"><div class="value" th:text="${#numbers.formatDecimal(insights.averageApprovedRating, 1, 1)}">0.0</div><div class="label">Avg. approved rating</div></div>
+        </div>
+    </div>
+
+    <div class="hx-card">
+        <h6 class="mb-3">Top rated songs <span class="text-white-50 small">(from approved reviews)</span></h6>
+        <table class="table hx-table align-middle mb-0">
+            <thead><tr><th>Song</th><th>Artist</th><th>Avg. rating</th><th>Reviews</th></tr></thead>
+            <tbody>
+            <tr th:each="sr : ${insights.topRatedSongs}">
+                <td th:text="${sr.song.title}">song</td>
+                <td class="text-white-50" th:text="${sr.song.artist.stageName}">artist</td>
+                <td style="color:#f59e0b;" th:text="${#numbers.formatDecimal(sr.averageRating, 1, 1)} + ' ★'"></td>
+                <td th:text="${sr.reviewCount}">0</td>
+            </tr>
+            </tbody>
+        </table>
+        <p th:if="${#lists.isEmpty(insights.topRatedSongs)}" class="text-white-50 mb-0">Not enough approved reviews yet to rank songs.</p>
+    </div>
+
+    <div class="callout mt-3" style="background:var(--hx-card);border:1px solid var(--hx-border);border-radius:var(--hx-radius-md);padding:1rem 1.25rem;">
+        <p class="text-white-50 small mb-0">
+            A high rejection rate or a cluster of low ratings on one artist's catalogue is exactly the kind of signal
+            worth raising in a sprint retro — e.g. tightening upload metadata requirements, or flagging an artist's
+            tracks for a second moderation pass.
+        </p>
+    </div>
+    </div>
+</div>
+<div th:replace="~{fragments/footer :: scripts}"></div>
+</body>
+</html>

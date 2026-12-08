@@ -1,0 +1,983 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HarmonyX Docs</title>
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f6fb; --surface:#ffffff; --surface-2:#eeeef7; --border:#e0e0ee;
+  --text:#16162b; --text-muted:#55556f; --text-faint:#8a8aa3;
+  --accent:#7c3aed; --accent-2:#db2777;
+  --code-bg:#14152b; --code-text:#e8e8f5; --code-border:#2a2b4a;
+  --success:#15803d; --warning:#b45309; --danger:#dc2626;
+  --radius:14px; --radius-sm:8px;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --sans: "Inter", system-ui, -apple-system, sans-serif;
+  --display: "Sora", var(--sans);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg:#0f1020; --surface:#171933; --surface-2:#1b1d3d; --border:rgba(255,255,255,.09);
+    --text:#f1f1fb; --text-muted:#a8a9c6; --text-faint:#6f7096;
+    --accent:#a78bfa; --accent-2:#f472b6;
+    --code-bg:#0a0b18; --code-text:#d9daf5; --code-border:rgba(255,255,255,.08);
+    --success:#4ade80; --warning:#fbbf24; --danger:#f87171;
+  }
+}
+:root[data-theme="dark"] {
+  --bg:#0f1020; --surface:#171933; --surface-2:#1b1d3d; --border:rgba(255,255,255,.09);
+  --text:#f1f1fb; --text-muted:#a8a9c6; --text-faint:#6f7096;
+  --accent:#a78bfa; --accent-2:#f472b6;
+  --code-bg:#0a0b18; --code-text:#d9daf5; --code-border:rgba(255,255,255,.08);
+  --success:#4ade80; --warning:#fbbf24; --danger:#f87171;
+}
+
+*{box-sizing:border-box;}
+body{
+  margin:0; background:var(--bg); color:var(--text); font-family:var(--sans);
+  font-size:16px; line-height:1.65; -webkit-font-smoothing:antialiased;
+  padding-inline:0;
+}
+h1,h2,h3,h4{font-family:var(--display); letter-spacing:-0.01em; text-wrap:balance; color:var(--text);}
+p{max-width:68ch;}
+code, .mono{font-family:var(--mono);}
+a{color:var(--accent);}
+a:hover{color:var(--accent-2);}
+
+.hx-doc-shell{ display:grid; grid-template-columns:260px minmax(0,1fr); min-height:100vh; }
+.hx-doc-side{
+  position:sticky; top:0; align-self:start; height:100vh; overflow-y:auto;
+  padding:28px 18px; border-right:1px solid var(--border); background:var(--surface);
+}
+.hx-doc-main{ padding:48px clamp(20px,4vw,64px) 96px; max-width:900px; }
+
+.hx-brandmark{ display:flex; align-items:center; gap:10px; padding:2px 8px 22px; }
+.hx-brandmark .mark{
+  width:30px; height:30px; border-radius:9px; flex:0 0 auto;
+  background:linear-gradient(135deg,#8b5cf6,#ec4899);
+  display:flex; align-items:center; justify-content:center;
+}
+.hx-brandmark b{font-family:var(--display); font-weight:700; font-size:16px;}
+.hx-brandmark span{display:block; font-size:11px; color:var(--text-faint); font-family:var(--mono);}
+
+.hx-toc-group{ font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.07em; color:var(--text-faint); padding:16px 8px 6px; }
+.hx-toc a{
+  display:block; padding:6px 8px; border-radius:var(--radius-sm); font-size:13.5px;
+  color:var(--text-muted); text-decoration:none; line-height:1.4;
+}
+.hx-toc a:hover{ color:var(--text); background:var(--surface-2); }
+
+.hx-mobile-toc{ display:none; }
+
+.hx-eyebrow{
+  font-family:var(--mono); font-size:12px; font-weight:600; letter-spacing:.04em;
+  color:var(--accent); text-transform:uppercase; margin-bottom:8px; display:block;
+}
+.hx-cover{ margin-bottom:56px; padding-bottom:32px; border-bottom:1px solid var(--border); }
+.hx-cover h1{ font-size:clamp(2.1rem,4vw,2.9rem); margin:0 0 10px; font-weight:800; }
+.hx-cover .sub{ color:var(--text-muted); font-size:1.05rem; max-width:60ch; margin-bottom:22px; }
+.hx-badges{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:22px; }
+.hx-badge{
+  font-family:var(--mono); font-size:12px; padding:5px 11px; border-radius:99px;
+  border:1px solid var(--border); color:var(--text-muted); background:var(--surface);
+}
+.hx-owner-card{
+  display:flex; gap:16px; align-items:center; padding:16px 20px; border-radius:var(--radius);
+  background:var(--surface-2); border:1px solid var(--border);
+}
+.hx-owner-card .who{ font-weight:700; font-size:15px; }
+.hx-owner-card .id{ font-family:var(--mono); font-size:12.5px; color:var(--text-muted); }
+.hx-owner-card .role{ font-size:12.5px; color:var(--accent); font-weight:600; margin-top:2px;}
+
+section{ margin-bottom:60px; scroll-margin-top:24px; }
+section h2{ font-size:1.65rem; margin:0 0 6px; }
+section h2 .num{ font-family:var(--mono); color:var(--text-faint); font-weight:600; font-size:0.85em; margin-right:10px; }
+section > .lede{ color:var(--text-muted); margin-bottom:24px; max-width:68ch; }
+h3{ font-size:1.15rem; margin:32px 0 10px; }
+h4{ font-size:1rem; margin:22px 0 8px; color:var(--text); }
+
+table{ width:100%; border-collapse:collapse; font-size:14px; margin:16px 0 24px; }
+caption{ text-align:left; caption-side:bottom; font-size:12.5px; color:var(--text-faint); padding-top:6px;}
+th, td{ text-align:left; padding:9px 12px; border-bottom:1px solid var(--border); vertical-align:top; }
+th{ font-size:11.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--text-faint); font-weight:700; }
+td code, td .mono{ font-size:13px; }
+.tbl-wrap{ overflow-x:auto; border:1px solid var(--border); border-radius:var(--radius); }
+.tbl-wrap table{ margin:0; }
+.tbl-wrap th:first-child, .tbl-wrap td:first-child{ padding-left:16px; }
+
+pre{
+  background:var(--code-bg); color:var(--code-text); border:1px solid var(--code-border);
+  border-radius:var(--radius); padding:16px 18px; overflow-x:auto; font-size:13px; line-height:1.6;
+  margin:14px 0 22px;
+}
+pre code{ font-family:var(--mono); }
+.tok-kw{color:#c792ea;} .tok-str{color:#a6e3a1;} .tok-com{color:#7a7a99;} .tok-fn{color:#82aaff;} .tok-an{color:#ffcb6b;}
+
+.callout{ display:flex; gap:12px; padding:14px 16px; border-radius:var(--radius); border:1px solid var(--border); background:var(--surface); margin:18px 0; }
+.callout .ic{ flex:0 0 auto; width:20px; height:20px; margin-top:2px; }
+.callout.note{ border-left:3px solid var(--accent); }
+.callout.warn{ border-left:3px solid var(--warning); }
+.callout p{ margin:0; font-size:14px; color:var(--text-muted); }
+.callout p b{ color:var(--text); }
+
+.grid-2{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.card{ padding:16px 18px; border-radius:var(--radius); border:1px solid var(--border); background:var(--surface); }
+.card h4{ margin-top:0; }
+
+.pill-status{ display:inline-block; padding:2px 9px; border-radius:99px; font-size:11.5px; font-weight:600; font-family:var(--mono); }
+.pill-you{ background:rgba(124,58,237,.12); color:var(--accent); }
+
+figure{ margin:20px 0 28px; }
+figure svg{ max-width:100%; height:auto; display:block; }
+figcaption{ font-size:12.5px; color:var(--text-faint); margin-top:8px; }
+.diagram-frame{ border:1px solid var(--border); border-radius:var(--radius); padding:20px; background:var(--surface); overflow-x:auto; }
+
+.flow-file{ font-family:var(--mono); font-size:12.5px; color:var(--text-faint); }
+
+hr.sep{ border:none; border-top:1px solid var(--border); margin:48px 0; }
+
+.back-top{ font-size:13px; }
+
+@media (max-width: 860px){
+  .hx-doc-shell{ grid-template-columns:1fr; }
+  .hx-doc-side{ display:none; }
+  .hx-mobile-toc{ display:block; position:sticky; top:0; z-index:5; background:var(--surface); border-bottom:1px solid var(--border); padding:12px 20px; }
+  .hx-mobile-toc summary{ font-family:var(--display); font-weight:700; cursor:pointer; list-style:none; }
+  .hx-mobile-toc[open] .hx-toc{ padding-top:10px; max-height:60vh; overflow-y:auto; }
+  .hx-doc-main{ padding:28px 18px 72px; }
+  .grid-2{ grid-template-columns:1fr; }
+}
+
+@media print {
+  :root{ --bg:#ffffff; --surface:#ffffff; }
+  .hx-doc-shell{ display:block; }
+  .hx-doc-side, .hx-mobile-toc, .back-top{ display:none; }
+  .hx-doc-main{ padding:0; max-width:100%; }
+  body{ font-size:12px; }
+  a{ color:inherit; text-decoration:underline; }
+  .diagram-frame, .card, .tbl-wrap, pre{ break-inside:avoid; }
+  section{ break-inside:avoid-page; }
+}
+</style>
+</head>
+<body>
+
+<div class="hx-doc-shell">
+
+  <aside class="hx-doc-side">
+    <div class="hx-brandmark">
+      <span class="mark"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
+      <span><b>HarmonyX</b><span>Technical Docs</span></span>
+    </div>
+    <nav class="hx-toc">
+      <div class="hx-toc-group">Start here</div>
+      <a href="#overview">1. System overview</a>
+      <a href="#stack">2. Technology stack</a>
+      <a href="#structure">3. Project structure</a>
+      <a href="#data-model">4. Data model</a>
+      <a href="#security">5. Security &amp; access control</a>
+
+      <div class="hx-toc-group">Your part — IT25104094</div>
+      <a href="#pbi-01">6.1 PBI-01 Registration &amp; Login</a>
+      <a href="#pbi-09">6.2 PBI-09 Account Management</a>
+      <a href="#pbi-11">6.3 PBI-11 System Reports</a>
+      <a href="#pbi-24">6.4 PBI-24 Premium Gating</a>
+
+      <div class="hx-toc-group">Rest of the system</div>
+      <a href="#other-modules">7. Other modules at a glance</a>
+      <a href="#design-system">8. UI design system</a>
+
+      <div class="hx-toc-group">Running it</div>
+      <a href="#deployment">9. Deployment &amp; infrastructure</a>
+      <a href="#run-locally">10. Building &amp; running locally</a>
+      <a href="#recent-additions">11. Recent additions</a>
+      <a href="#further-additions">12. Further additions</a>
+      <a href="#reskin">13. UI design system refresh</a>
+      <a href="#glossary">14. Glossary</a>
+    </nav>
+  </aside>
+
+  <main class="hx-doc-main">
+
+    <details class="hx-mobile-toc">
+      <summary>Contents</summary>
+      <nav class="hx-toc">
+        <a href="#overview">1. System overview</a>
+        <a href="#stack">2. Technology stack</a>
+        <a href="#structure">3. Project structure</a>
+        <a href="#data-model">4. Data model</a>
+        <a href="#security">5. Security &amp; access control</a>
+        <a href="#pbi-01">6.1 PBI-01 Registration &amp; Login</a>
+        <a href="#pbi-09">6.2 PBI-09 Account Management</a>
+        <a href="#pbi-11">6.3 PBI-11 System Reports</a>
+        <a href="#pbi-24">6.4 PBI-24 Premium Gating</a>
+        <a href="#other-modules">7. Other modules at a glance</a>
+        <a href="#design-system">8. UI design system</a>
+        <a href="#deployment">9. Deployment &amp; infrastructure</a>
+        <a href="#run-locally">10. Building &amp; running locally</a>
+        <a href="#recent-additions">11. Recent additions</a>
+        <a href="#further-additions">12. Further additions</a>
+        <a href="#reskin">13. UI design system refresh</a>
+        <a href="#glossary">14. Glossary</a>
+      </nav>
+    </details>
+
+    <div class="hx-cover">
+      <span class="hx-eyebrow">SE2030 Software Engineering &middot; Group MLB-WEB3G-05</span>
+      <h1>HarmonyX — Technical Documentation</h1>
+      <p class="sub">Web-based music store with intelligent recommendations. This document explains how the system is
+        built end to end, then goes deep on the four backlog items owned by Dissanayake K M N D — written so it can
+        be read straight into your lab report, or used as a reference while you walk through the code yourself.</p>
+      <div class="hx-badges">
+        <span class="hx-badge">Java 21</span>
+        <span class="hx-badge">Spring Boot 4</span>
+        <span class="hx-badge">Spring Security</span>
+        <span class="hx-badge">Spring Data JPA</span>
+        <span class="hx-badge">Thymeleaf</span>
+        <span class="hx-badge">MariaDB</span>
+        <span class="hx-badge">nginx + systemd</span>
+      </div>
+      <div class="hx-owner-card">
+        <div class="mark" style="width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#8b5cf6,#ec4899);flex:0 0 auto;"></div>
+        <div>
+          <div class="who">Dissanayake K M N D <span class="id">IT25104094</span></div>
+          <div class="role">Product Owner &middot; Registration &amp; Login, Account Management, System Reports, Premium Gating</div>
+        </div>
+      </div>
+    </div>
+
+    <section id="overview">
+      <h2><span class="num">01</span>System overview</h2>
+      <p class="lede">HarmonyX is a Spring Boot MVC monolith: one deployable application serving server-rendered
+        Thymeleaf pages, backed by a MariaDB database, sitting behind an nginx reverse proxy. There is no separate
+        frontend build step and no REST API layer for a browser client — the server renders complete HTML pages,
+        which is why the whole app runs as a single Java process.</p>
+
+      <figure>
+        <div class="diagram-frame">
+          <svg viewBox="0 0 860 220" role="img" aria-label="Request flow: browser over HTTPS to nginx, proxied to the Spring Boot app on port 8095, which reads and writes MariaDB; systemd supervises the Java process." style="color:var(--text-muted)">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M0 0 L10 5 L0 10 z" fill="currentColor"/>
+              </marker>
+            </defs>
+            <!-- Browser -->
+            <rect x="10" y="70" width="120" height="60" rx="10" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <text x="70" y="105" text-anchor="middle" font-size="13" fill="var(--text)">Browser</text>
+
+            <line x1="130" y1="100" x2="192" y2="100" stroke="currentColor" stroke-width="1.5" marker-end="url(#arrow)"/>
+            <text x="161" y="88" text-anchor="middle" font-size="11">HTTPS :443</text>
+
+            <!-- nginx -->
+            <rect x="194" y="60" width="130" height="80" rx="10" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <text x="259" y="95" text-anchor="middle" font-size="13" fill="var(--text)">nginx</text>
+            <text x="259" y="113" text-anchor="middle" font-size="11">mlb.gmprime.co</text>
+
+            <line x1="324" y1="100" x2="386" y2="100" stroke="currentColor" stroke-width="1.5" marker-end="url(#arrow)"/>
+            <text x="355" y="88" text-anchor="middle" font-size="11">proxy_pass :8095</text>
+
+            <!-- Spring app with 3 layers -->
+            <rect x="388" y="20" width="290" height="180" rx="12" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <text x="533" y="42" text-anchor="middle" font-size="12" fill="var(--accent)" font-weight="600">Spring Boot (Tomcat, :8095)</text>
+
+            <rect x="408" y="56" width="250" height="34" rx="8" fill="none" stroke="currentColor" stroke-width="1.2"/>
+            <text x="533" y="77" text-anchor="middle" font-size="12" fill="var(--text)">Controllers (MVC)</text>
+            <line x1="533" y1="90" x2="533" y2="102" stroke="currentColor" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+            <rect x="408" y="104" width="250" height="34" rx="8" fill="none" stroke="currentColor" stroke-width="1.2"/>
+            <text x="533" y="125" text-anchor="middle" font-size="12" fill="var(--text)">Services (business logic)</text>
+            <line x1="533" y1="138" x2="533" y2="150" stroke="currentColor" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+            <rect x="408" y="152" width="250" height="34" rx="8" fill="none" stroke="currentColor" stroke-width="1.2"/>
+            <text x="533" y="173" text-anchor="middle" font-size="12" fill="var(--text)">Repositories (Spring Data JPA)</text>
+
+            <line x1="678" y1="169" x2="742" y2="169" stroke="currentColor" stroke-width="1.5" marker-end="url(#arrow)"/>
+            <text x="710" y="157" text-anchor="middle" font-size="11">JDBC</text>
+
+            <!-- DB -->
+            <rect x="744" y="139" width="106" height="60" rx="10" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <text x="797" y="174" text-anchor="middle" font-size="13" fill="var(--text)">MariaDB</text>
+
+            <!-- systemd note -->
+            <rect x="388" y="204" width="290" height="1" fill="none"/>
+            <text x="533" y="215" text-anchor="middle" font-size="10.5" fill="var(--text-faint)">supervised as systemd unit "harmonyx"</text>
+          </svg>
+        </div>
+        <figcaption>Fig. 1 — One request's path: nginx terminates TLS and reverse-proxies to the embedded Tomcat
+          server on port 8095; inside the JVM, controllers delegate to services, which use Spring Data JPA
+          repositories to talk to MariaDB. systemd keeps the Java process running and restarts it on failure.</figcaption>
+      </figure>
+
+      <h3>Personas</h3>
+      <p>The product backlog defines six personas. HarmonyX implements all of them to some depth so the whole
+        group's work is demonstrable end to end, even though this document focuses on the four items you own.</p>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Persona</th><th>Represents</th><th>Primary owner</th></tr></thead>
+          <tbody>
+            <tr><td>Music Listener</td><td>Registers, searches, builds playlists, gets recommendations</td><td><b>Dissanayake</b> (reg/login), Muneer (search/playlists), Premathilaka (recs)</td></tr>
+            <tr><td>Independent Artist</td><td>Profile, verification, uploads, albums, analytics</td><td>Muhadh, Premathilaka (analytics)</td></tr>
+            <tr><td>System Administrator</td><td>User management, reports, suspension</td><td><b>Dissanayake</b> (users/reports), Rukshan (suspension)</td></tr>
+            <tr><td>Content Moderator</td><td>Review uploads, remove content, moderate comments</td><td>Rameen</td></tr>
+            <tr><td>Advertiser</td><td>Campaigns, targeting, performance</td><td>Rukshan</td></tr>
+            <tr><td>Guest Visitor</td><td>Browse, preview, registration prompts</td><td>Muneer (browse), <b>Dissanayake</b> (prompt)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="stack">
+      <h2><span class="num">02</span>Technology stack</h2>
+      <p class="lede">Every choice here is a standard, boring, well-documented option — deliberately, since the goal
+        of a student project is to demonstrate the pattern correctly, not to chase novelty.</p>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Layer</th><th>Choice</th><th>Why</th></tr></thead>
+          <tbody>
+            <tr><td>Language / runtime</td><td class="mono">Java 21</td><td>LTS release, records &amp; pattern matching used throughout (e.g. <code>PlatformReport</code>)</td></tr>
+            <tr><td>Application framework</td><td class="mono">Spring Boot 4.1</td><td>Auto-configuration, embedded Tomcat, one runnable JAR</td></tr>
+            <tr><td>Web layer</td><td class="mono">Spring MVC + Thymeleaf</td><td>Server-rendered HTML — no separate frontend build/deploy</td></tr>
+            <tr><td>Persistence</td><td class="mono">Spring Data JPA + Hibernate</td><td>Repository interfaces instead of hand-written SQL</td></tr>
+            <tr><td>Database</td><td class="mono">MariaDB 10.11</td><td>Already running on the host; MySQL-compatible JDBC driver</td></tr>
+            <tr><td>Auth</td><td class="mono">Spring Security 7</td><td>Form login, BCrypt hashing, CSRF protection, role-based routing</td></tr>
+            <tr><td>Build</td><td class="mono">Maven</td><td>Standard <code>mvn package</code> produces the deployable JAR</td></tr>
+            <tr><td>Process supervision</td><td class="mono">systemd</td><td>Auto-restart on crash, starts on boot, logs to file</td></tr>
+            <tr><td>Reverse proxy / TLS</td><td class="mono">nginx</td><td>Terminates HTTPS for mlb.gmprime.co, forwards to :8095</td></tr>
+            <tr><td>Boilerplate reduction</td><td class="mono">Lombok</td><td><code>@Getter/@Setter/@Builder</code> instead of hand-written accessors</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="structure">
+      <h2><span class="num">03</span>Project structure</h2>
+      <p class="lede">Code is organized by <b>feature package</b> (<code>user</code>, <code>catalog</code>,
+        <code>report</code>...) rather than by technical layer (no top-level <code>controllers/</code>,
+        <code>services/</code> folders) — everything about one feature lives together.</p>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Package</th><th>Owns</th><th>Backlog items</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">user</td><td>Registration, login support, account self-service, admin user list</td><td class="pill-status pill-you">PBI-01, PBI-09 — yours</td></tr>
+            <tr><td class="mono">report</td><td>Platform-wide statistics and CSV export</td><td class="pill-status pill-you">PBI-11 — yours</td></tr>
+            <tr><td class="mono">security</td><td>Bridges <code>User</code> entity to Spring Security</td><td class="pill-status pill-you">Supports PBI-09 RBAC</td></tr>
+            <tr><td class="mono">config</td><td><code>SecurityConfig</code> (incl. PBI-24 gating), <code>WebMvcConfig</code>, <code>DataSeeder</code></td><td class="pill-status pill-you">PBI-24 — yours</td></tr>
+            <tr><td class="mono">mail</td><td>Verification/notification email, swappable log-vs-SMTP sender</td><td>Supports PBI-01</td></tr>
+            <tr><td class="mono">catalog</td><td>Songs, albums, tags, artist profile, uploads, browse/search</td><td>PBI-02, 05, 06, 08, 21–23 (Muhadh, Muneer)</td></tr>
+            <tr><td class="mono">playlist</td><td>Playlist CRUD</td><td>PBI-03 (Muneer)</td></tr>
+            <tr><td class="mono">recommendation</td><td>Play history, recommendation ranking (heuristic + optional AI), artist analytics</td><td>PBI-04, 07 (Premathilaka)</td></tr>
+            <tr><td class="mono">review</td><td>Song review CRUD, approval workflow, insights</td><td>PBI-04 extension (Premathilaka)</td></tr>
+            <tr><td class="mono">notification</td><td>In-app notification bell, fed by every module's existing email events</td><td>Cross-cutting</td></tr>
+            <tr><td class="mono">moderation</td><td>Content review queue, comment moderation</td><td>PBI-13, 14, 15 (Rameen)</td></tr>
+            <tr><td class="mono">admin</td><td>Artist verification, ad campaign review, tag management</td><td>PBI-10, 16, 18 (Rameen, Rukshan)</td></tr>
+            <tr><td class="mono">advertiser</td><td>Campaign submission, ad targeting</td><td>PBI-17–20 (Rukshan)</td></tr>
+            <tr><td class="mono">web</td><td>Landing page controller</td><td>Shared</td></tr>
+            <tr><td class="mono">common</td><td><code>Role</code> (incl. <code>REVIEW_MANAGER</code>), <code>AccountStatus</code> enums shared across features</td><td>Shared</td></tr>
+          </tbody>
+          <caption>Templates mirror this structure under <code>src/main/resources/templates/</code> (e.g. <code>templates/user</code> → <code>templates/account</code> + <code>templates/auth</code>).</caption>
+        </table>
+      </div>
+    </section>
+
+    <section id="data-model">
+      <h2><span class="num">04</span>Data model</h2>
+      <p class="lede">14 JPA entities. The ones you'll cite most in your report are <code>User</code> and
+        <code>VerificationToken</code> — everything else hangs off <code>Song</code> and <code>User</code>.</p>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Entity</th><th>Key fields</th><th>Relationships</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">User</td><td>email, password (BCrypt), role, status, suspensionReason</td><td>1–1 → ArtistProfile; 1–N → VerificationToken, Playlist</td></tr>
+            <tr><td class="mono">VerificationToken</td><td>token (UUID), type (REGISTRATION/PASSWORD_RESET), expiresAt</td><td>N–1 → User</td></tr>
+            <tr><td class="mono">ArtistProfile</td><td>stageName, bio, verificationStatus</td><td>1–1 → User; 1–N → Song, Album</td></tr>
+            <tr><td class="mono">Song</td><td>title, status, playCount, audioFileUrl, coverImageUrl</td><td>N–1 → ArtistProfile, Album; N–N → Tag</td></tr>
+            <tr><td class="mono">Album, Tag, Comment, PlayHistory, Playlist, AdCampaign</td><td>—</td><td>see package table above</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout note">
+        <p><b>Schema management:</b> <code>spring.jpa.hibernate.ddl-auto=update</code> in
+          <code class="mono">application.properties</code> — Hibernate creates/updates MariaDB tables directly from
+          the <code>@Entity</code> classes. There are no separate Flyway/Liquibase migration scripts; the entity
+          class <i>is</i> the schema definition. Fine for a course project, worth mentioning as a limitation if your
+          report discusses production-readiness.</p>
+      </div>
+    </section>
+
+    <section id="security">
+      <h2><span class="num">05</span>Security &amp; access control</h2>
+      <p class="lede">All authored in one place: <code class="mono">config/SecurityConfig.java</code>. This is the
+        concrete implementation of the "role-based access control" line item in your PBI-09 task.</p>
+
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>URL prefix</th><th>Who can access it</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">/, /browse, /songs, /artists/public, /login, /register, /verify</td><td>Everyone (guests included)</td></tr>
+            <tr><td class="mono">/account/**</td><td>Any authenticated user</td></tr>
+            <tr><td class="mono">/playlists/**, /recommendations/**</td><td><code>LISTENER</code> or <code>ADMIN</code></td></tr>
+            <tr><td class="mono">/artist/**</td><td><code>ARTIST</code> or <code>ADMIN</code></td></tr>
+            <tr><td class="mono">/moderation/**</td><td><code>ADMIN</code> or <code>MODERATOR</code></td></tr>
+            <tr><td class="mono">/reviews/**</td><td><code>ADMIN</code> or <code>REVIEW_MANAGER</code></td></tr>
+            <tr><td class="mono">/advertiser/**</td><td><code>ADVERTISER</code> or <code>ADMIN</code></td></tr>
+            <tr><td class="mono">/admin/**</td><td><code>ADMIN</code> only</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>How a login actually authenticates</h3>
+      <p><code>CustomUserDetails</code> wraps the <code>User</code> entity so Spring Security can reason about it,
+        and maps account state onto the three flags Spring Security checks automatically — this is what makes an
+        unverified or suspended account fail to log in <i>without any if-statements in a controller</i>:</p>
+      <pre><code><span class="tok-kw">public boolean</span> <span class="tok-fn">isEnabled</span>() { <span class="tok-kw">return</span> user.getStatus() == AccountStatus.ACTIVE; }
+<span class="tok-kw">public boolean</span> <span class="tok-fn">isAccountNonLocked</span>() { <span class="tok-kw">return</span> user.getStatus() != AccountStatus.SUSPENDED; }</code></pre>
+      <p>Passwords are hashed with <code>BCryptPasswordEncoder</code> (never stored in plain text); the encoder and a
+        <code>DaoAuthenticationProvider</code> wired to <code>CustomUserDetailsService</code> are both beans defined
+        in <code>SecurityConfig</code>.</p>
+
+      <div class="callout note">
+        <p><b>CSRF, worth a paragraph in your report:</b> every state-changing form uses <code>th:action</code>, which
+          triggers Thymeleaf's Spring integration to auto-inject a hidden <code>_csrf</code> token. This project
+          explicitly configures the plain <code>CsrfTokenRequestAttributeHandler</code> rather than the BREACH-protected
+          XOR variant, because the XOR handler expects the token to be read through a request-attribute resolver that
+          Thymeleaf's auto-injection doesn't use — with it on, every form submission was rejected as an "invalid CSRF
+          token" even with a freshly loaded page. That was found and fixed during testing; it's a real, documented
+          Spring Security 6+ compatibility gotcha, not a corner that was cut.</p>
+      </div>
+    </section>
+
+    <hr class="sep"/>
+
+    <section id="pbi-01">
+      <span class="hx-eyebrow">Your part &middot; 6.1</span>
+      <h2><span class="num">UC-01</span>PBI-01 — Listener Registration &amp; Login</h2>
+      <p class="lede">This is the fully-specified use case from your activity and sequence diagrams. The
+        implementation follows both diagrams step for step.</p>
+      <p>The form now also has an opt-in checkbox into PBI-05 (artist verification) and sends real email in
+        production instead of just logging the link — see <a href="#further-additions">§12</a> for both.</p>
+
+      <h3>Where the code lives</h3>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>File</th><th>Responsibility</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">user/RegistrationController.java</td><td>Public routes: <code>/register</code>, <code>/verify</code>, <code>/resend-verification</code>, <code>/forgot-password</code>, <code>/reset-password</code></td></tr>
+            <tr><td class="mono">user/AccountService.java</td><td><code>register()</code>, <code>verify()</code>, <code>resendVerification()</code>, password reset</td></tr>
+            <tr><td class="mono">user/User.java, VerificationToken.java</td><td>Entities backing the flow</td></tr>
+            <tr><td class="mono">mail/EmailService.java (+ 2 impls)</td><td>Sends the verification link</td></tr>
+            <tr><td class="mono">security/CustomUserDetails(Service).java</td><td>Lets Spring Security authenticate against <code>User</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Flow, matched to your activity diagram</h3>
+      <figure>
+        <div class="diagram-frame">
+          <svg viewBox="0 0 860 150" role="img" aria-label="Registration sequence: visitor submits the form to the Registration UI, which calls the Account Controller; it validates and stores the account via the User Database, then asks the Email Service to send a verification link back to the visitor." style="color:var(--text-muted)">
+            <defs>
+              <marker id="arrow2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M0 0 L10 5 L0 10 z" fill="currentColor"/>
+              </marker>
+            </defs>
+            <g font-size="12">
+              <text x="60" y="20" text-anchor="middle" fill="var(--text)">Visitor</text>
+              <text x="240" y="20" text-anchor="middle" fill="var(--text)">Registration UI</text>
+              <text x="440" y="20" text-anchor="middle" fill="var(--accent)">Account Controller</text>
+              <text x="640" y="20" text-anchor="middle" fill="var(--text)">User Database</text>
+              <text x="800" y="20" text-anchor="middle" fill="var(--text)">Email Service</text>
+            </g>
+            <line x1="60" y1="30" x2="60" y2="140" stroke="currentColor" stroke-width="1" stroke-dasharray="3 4"/>
+            <line x1="240" y1="30" x2="240" y2="140" stroke="currentColor" stroke-width="1" stroke-dasharray="3 4"/>
+            <line x1="440" y1="30" x2="440" y2="140" stroke="currentColor" stroke-width="1" stroke-dasharray="3 4"/>
+            <line x1="640" y1="30" x2="640" y2="140" stroke="currentColor" stroke-width="1" stroke-dasharray="3 4"/>
+            <line x1="800" y1="30" x2="800" y2="140" stroke="currentColor" stroke-width="1" stroke-dasharray="3 4"/>
+
+            <line x1="60" y1="50" x2="234" y2="50" stroke="currentColor" marker-end="url(#arrow2)"/>
+            <text x="150" y="44" text-anchor="middle" font-size="10.5">submit(details)</text>
+
+            <line x1="240" y1="68" x2="434" y2="68" stroke="currentColor" marker-end="url(#arrow2)"/>
+            <text x="337" y="62" text-anchor="middle" font-size="10.5">register(form)</text>
+
+            <line x1="440" y1="86" x2="634" y2="86" stroke="currentColor" marker-end="url(#arrow2)"/>
+            <text x="537" y="80" text-anchor="middle" font-size="10.5">save(PENDING_VERIFICATION)</text>
+
+            <line x1="440" y1="104" x2="794" y2="104" stroke="currentColor" marker-end="url(#arrow2)"/>
+            <text x="617" y="98" text-anchor="middle" font-size="10.5">sendVerificationEmail(link)</text>
+
+            <line x1="240" y1="122" x2="66" y2="122" stroke="currentColor" marker-end="url(#arrow2)"/>
+            <text x="150" y="116" text-anchor="middle" font-size="10.5">"check your email"</text>
+          </svg>
+        </div>
+        <figcaption>Fig. 2 — Redrawn from your own UC-01 sequence diagram. The dashed verticals are lifelines; solid
+          arrows are calls, matching the boundary/control/entity/external roles you originally labelled.</figcaption>
+      </figure>
+
+      <ol>
+        <li><b>Submit.</b> <code>POST /register</code> validates the form (<code>RegistrationForm</code>: name, email,
+          password ≥ 8 chars, terms accepted) via Bean Validation annotations.</li>
+        <li><b>Create pending account.</b> <code>AccountService.register()</code> rejects a duplicate email (A1),
+          otherwise BCrypt-hashes the password and saves a <code>User</code> with
+          <code>status = PENDING_VERIFICATION</code>.</li>
+        <li><b>Issue a token.</b> A <code>VerificationToken</code> (random UUID, 30-minute expiry) is saved and
+          emailed as a link: <code class="mono">/verify?token=...</code>.</li>
+        <li><b>Verify.</b> <code>GET /verify</code> looks the token up; if expired it returns the "expired" case (A3)
+          instead of activating, and offers a resend; otherwise it flips the user to <code>ACTIVE</code> and deletes
+          the token.</li>
+        <li><b>Log in.</b> Spring Security's form login checks the raw password against the BCrypt hash; failure
+          (wrong credentials, or not yet <code>ACTIVE</code>) redirects to <code class="mono">/login?error</code>.</li>
+      </ol>
+
+      <h4>Code excerpt — the registration method</h4>
+      <pre><code><span class="tok-an">@Transactional</span>
+<span class="tok-kw">public</span> User <span class="tok-fn">register</span>(RegistrationForm form) {
+    <span class="tok-kw">if</span> (userRepository.existsByEmailIgnoreCase(form.getEmail())) {
+        <span class="tok-com">// A1 - Email already registered</span>
+        <span class="tok-kw">throw new</span> AccountException(<span class="tok-str">"An account already exists for this email..."</span>);
+    }
+    User user = User.builder()
+        .email(form.getEmail().trim().toLowerCase())
+        .password(passwordEncoder.encode(form.getPassword()))
+        .role(Role.LISTENER)
+        .status(AccountStatus.PENDING_VERIFICATION)
+        .build();
+    userRepository.save(user);
+    issueVerificationToken(user);   <span class="tok-com">// creates token + sends email</span>
+    <span class="tok-kw">return</span> user;
+}</code></pre>
+
+      <div class="callout note">
+        <p><b>Zero-setup email:</b> <code>LoggingEmailService</code> is the active <code>EmailService</code> bean by
+          default (<code>harmonyx.mail.mode=log</code>) — it prints the verification/reset link to the application
+          log instead of sending real mail, so the whole flow is demoable without SMTP credentials. Swap
+          <code>harmonyx.mail.mode=smtp</code> and fill in <code>spring.mail.*</code> to send real email through
+          <code>SmtpEmailService</code> — same interface, no controller changes needed. Good example of the
+          Strategy pattern if your report wants a design-pattern callout.</p>
+      </div>
+    </section>
+
+    <section id="pbi-09">
+      <span class="hx-eyebrow">Your part &middot; 6.2</span>
+      <h2><span class="num">PBI-09</span>User Account Management</h2>
+      <p class="lede">Two audiences, one service class: a listener/artist managing their own profile, and an admin
+        managing everyone's.</p>
+
+      <div class="grid-2">
+        <div class="card">
+          <h4>Self-service — <span class="mono">AccountController</span></h4>
+          <ul>
+            <li><code>GET/POST /account/profile</code> — edit name/email (checked for email uniqueness)</li>
+            <li><code>GET/POST /account/password</code> — change password (verifies current password first)</li>
+            <li><code>POST /account/delete</code> — deletes the account and invalidates the session</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>Admin — <span class="mono">AdminUserController</span></h4>
+          <ul>
+            <li><code>GET /admin/users</code> — full list with inline role/status controls</li>
+            <li><code>POST .../role</code> — reassign a user's <code>Role</code> (this <i>is</i> the RBAC control surface)</li>
+            <li><code>POST .../suspend</code> / <code>.../reactivate</code> — toggles <code>AccountStatus</code>, emails the user</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="callout note">
+        <p><b>Design note for your report:</b> suspending a user doesn't need a session-invalidation call anywhere —
+          because <code>CustomUserDetails.isAccountNonLocked()</code> reads <code>AccountStatus</code> live from the
+          entity, a suspended user's <i>next</i> authenticated request is rejected by Spring Security's own session
+          validity check. State lives in one place (the database row), not duplicated into the session.</p>
+      </div>
+    </section>
+
+    <section id="pbi-11">
+      <span class="hx-eyebrow">Your part &middot; 6.3</span>
+      <h2><span class="num">PBI-11</span>System-wide Reports</h2>
+      <p class="lede">A read-only aggregation over the whole platform, computed on demand — <code>ReportService</code>
+        deliberately does not persist a history table.</p>
+
+      <pre><code><span class="tok-kw">public</span> PlatformReport <span class="tok-fn">generate</span>() {
+    Map&lt;Role, Long&gt; usersByRole = <span class="tok-kw">new</span> EnumMap&lt;&gt;(Role.<span class="tok-kw">class</span>);
+    <span class="tok-kw">for</span> (Role role : Role.values()) {
+        usersByRole.put(role, userRepository.countByRole(role));
+    }
+    <span class="tok-com">// ... pending/suspended counts, song status counts, total plays</span>
+    <span class="tok-kw">return new</span> PlatformReport(LocalDateTime.now(), allUsers.size(), usersByRole, <span class="tok-com">/* ... */</span>);
+}</code></pre>
+
+      <p><code>PlatformReport</code> is a Java <b>record</b> — an immutable data carrier with generated
+        accessors/equals/hashCode, appropriate here because a report is a value, not an entity with identity or
+        lifecycle. Two front ends read it:</p>
+      <ul>
+        <li><code>GET /admin/reports</code> — Chart.js doughnut (users by role) and bar chart (songs by status), fed via Thymeleaf's JavaScript inlining (<code>/*[[${...}]]*/</code>)</li>
+        <li><code>GET /admin/reports/export.csv</code> — the same data serialized as CSV with a
+          <code>Content-Disposition: attachment</code> header</li>
+      </ul>
+      <div class="callout warn">
+        <p><b>A real bug found and fixed here:</b> the CSV export's Chart.js data array was originally written as
+          <code>[/*[[${x}]]*/0, ...]</code> — the <code>[</code> immediately touching the inlining comment produced
+          the character sequence <code>[/</code>, which Thymeleaf's text-mode parser reads as the start of a
+          structured closing tag (its own mini-markup for <code>[# ]...[/]</code> blocks), throwing a template parse
+          exception. Fixed by inserting a space: <code>[ /*[[${x}]]*/ 0, ... ]</code>. Worth a sentence in a "testing
+          &amp; issues encountered" section of your report — it's a genuine, non-obvious Thymeleaf gotcha.</p>
+      </div>
+    </section>
+
+    <section id="pbi-24">
+      <span class="hx-eyebrow">Your part &middot; 6.4</span>
+      <h2><span class="num">PBI-24</span>Registration Prompt for Premium Features</h2>
+      <p class="lede">The interesting engineering decision here is <i>where</i> this logic lives: not scattered across
+        controllers, but centralized as one Spring Security extension point.</p>
+
+      <p>Normally, an unauthenticated request to a protected URL gets redirected straight to <code>/login</code>.
+        <code>SecurityConfig</code> instead registers a custom <code>AuthenticationEntryPoint</code> that inspects
+        <i>which</i> URL was blocked:</p>
+
+      <pre><code><span class="tok-an">@Bean</span>
+<span class="tok-kw">public</span> AuthenticationEntryPoint <span class="tok-fn">premiumAwareEntryPoint</span>() {
+    <span class="tok-kw">return</span> (request, response, ex) -&gt; {
+        String uri = request.getRequestURI();
+        <span class="tok-kw">if</span> (uri.startsWith(<span class="tok-str">"/playlists"</span>) || uri.startsWith(<span class="tok-str">"/recommendations"</span>)) {
+            response.sendRedirect(<span class="tok-str">"/?premiumRequired=1&amp;next="</span> + uri);
+        } <span class="tok-kw">else</span> {
+            response.sendRedirect(<span class="tok-str">"/login"</span>);
+        }
+    };
+}</code></pre>
+
+      <p>The home page reads <code>?premiumRequired=1</code> and fires a small inline script that opens a Bootstrap
+        modal (<code>fragments/premium-modal.html</code>) explaining that playlists/recommendations need a free
+        account — instead of silently bouncing the guest to a bare login form with no context.</p>
+
+      <div class="callout note">
+        <p><b>Why this is the right layer:</b> every listener-only controller (<code>PlaylistController</code>,
+          <code>RecommendationController</code>) stays completely unaware that this gating exists — access control
+          and its UX are both handled once, centrally, in <code>SecurityConfig</code>. Adding a new premium route
+          later means adding one URL prefix to the entry point, not editing every controller that should be gated.</p>
+      </div>
+    </section>
+
+    <hr class="sep"/>
+
+    <section id="other-modules">
+      <h2><span class="num">07</span>Other modules, at a glance</h2>
+      <p class="lede">For the parts of your report describing the whole system, not just your section. Each of these
+        is a teammate's PBI, kept here brief on purpose — see their own reports for depth.</p>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Module</th><th>What it does</th><th>Key files</th></tr></thead>
+          <tbody>
+            <tr><td>Artist profile &amp; uploads</td><td>Verification request, MP3/artwork upload (multipart), album grouping</td><td class="mono">catalog/ArtistController, ArtistService, FileStorageService</td></tr>
+            <tr><td>Search &amp; playlists</td><td>Title/genre/mood search, guest browsing, playlist CRUD</td><td class="mono">catalog/CatalogController, playlist/*</td></tr>
+            <tr><td>Recommendations</td><td>Tag-overlap ranking against play history, falls back to trending for new listeners</td><td class="mono">recommendation/RecommendationService</td></tr>
+            <tr><td>Content moderation</td><td>Approve/reject/request-changes queue, comment reports</td><td class="mono">moderation/ContentReviewService</td></tr>
+            <tr><td>Artist verification &amp; tags</td><td>Admin approve/reject artist requests; genre/mood CRUD</td><td class="mono">admin/ArtistVerificationController, TagController</td></tr>
+            <tr><td>Advertising</td><td>Campaign submission, genre targeting, admin approval</td><td class="mono">advertiser/*, admin/AdminCampaignController</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="design-system">
+      <h2><span class="num">08</span>UI design system</h2>
+      <p class="lede">A dark, purple-to-pink themed interface, deliberately split into two navigation patterns.</p>
+      <div class="grid-2">
+        <div class="card">
+          <h4>Public / marketing pages</h4>
+          <p style="font-size:14px;">Home, Browse, Login, Register use a sticky top navbar
+            (<code class="mono">fragments/navbar.html</code>) — the pattern visitors expect from a landing site.</p>
+        </div>
+        <div class="card">
+          <h4>Authenticated "app" pages</h4>
+          <p style="font-size:14px;">Account, Playlists, Artist Studio, Admin, Moderation, Advertiser use a
+            persistent left sidebar (<code class="mono">fragments/sidebar.html</code>), role-aware via
+            <code>sec:authorize</code>, matching the density of a real product dashboard.</p>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Token</th><th>Value</th><th>Used for</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">--hx-bg</td><td class="mono">#0f1020</td><td>Page background</td></tr>
+            <tr><td class="mono">--hx-accent-gradient</td><td class="mono">#8b5cf6 → #ec4899</td><td>Buttons, logo mark, active nav state</td></tr>
+            <tr><td>Display font</td><td class="mono">Sora (600–800)</td><td>Headings, stat numbers</td></tr>
+            <tr><td>Body font</td><td class="mono">Inter</td><td>Everything else</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Song/album artwork uses locally-hosted abstract SVG cover art
+        (<code class="mono">static/images/covers/cover-1..6.svg</code>) as a deterministic fallback — picked by
+        hashing the track title — so an artist skipping artwork never leaves a blank tile in the catalogue.</p>
+    </section>
+
+    <section id="deployment">
+      <h2><span class="num">09</span>Deployment &amp; infrastructure</h2>
+      <p class="lede">Runs on a shared aaPanel host alongside unrelated client sites — the setup below is what makes
+        this app's slice of that box self-contained.</p>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Component</th><th>Detail</th></tr></thead>
+          <tbody>
+            <tr><td>Application</td><td class="mono">/www/wwwroot/mlb-harmonyx</td></tr>
+            <tr><td>Built artifact</td><td class="mono">target/harmonyx-0.0.1-SNAPSHOT.jar</td></tr>
+            <tr><td>Process</td><td>systemd unit <code class="mono">harmonyx.service</code>, <code>Restart=on-failure</code>, logs to <code class="mono">harmonyx.log</code></td></tr>
+            <tr><td>Port</td><td>127.0.0.1:8095 (not exposed directly to the internet)</td></tr>
+            <tr><td>Reverse proxy</td><td>nginx vhost for <code class="mono">mlb.gmprime.co</code>, HTTP→HTTPS redirect, TLS via existing cert</td></tr>
+            <tr><td>Database</td><td>MariaDB, schema <code class="mono">mlb</code>, dedicated user (not root)</td></tr>
+            <tr><td>Uploaded files</td><td><code class="mono">/www/wwwroot/mlb-harmonyx/uploads</code>, served at <code>/uploads/**</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="run-locally">
+      <h2><span class="num">10</span>Building &amp; running locally</h2>
+      <pre><code><span class="tok-com"># build the jar</span>
+mvn -DskipTests package
+
+<span class="tok-com"># run it (reads application.properties for DB creds)</span>
+java -jar target/harmonyx-0.0.1-SNAPSHOT.jar
+
+<span class="tok-com"># after editing code, redeploy on the server</span>
+mvn -q -DskipTests package &amp;&amp; sudo systemctl restart harmonyx</code></pre>
+      <p><b>Demo accounts</b> (seeded automatically on a fresh, empty database by <code class="mono">DataSeeder</code>):</p>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Role</th><th>Email</th><th>Password</th></tr></thead>
+          <tbody>
+            <tr><td>Admin</td><td class="mono">admin@harmonyx.local</td><td class="mono">Admin@123</td></tr>
+            <tr><td>Artist</td><td class="mono">artist@harmonyx.local</td><td class="mono">Artist@123</td></tr>
+            <tr><td>Review Manager</td><td class="mono">reviews@harmonyx.local</td><td class="mono">Review@123</td></tr>
+            <tr><td>Listener</td><td class="mono">listener@harmonyx.local</td><td class="mono">Listener@123</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout warn">
+        <p><b>Templates are inside the jar.</b> Editing a <code>.html</code> file under
+          <code class="mono">src/main/resources/templates</code> needs a rebuild + restart to appear — Thymeleaf
+          reads them from the packaged classpath, not the source tree, once it's running from the jar.</p>
+      </div>
+    </section>
+
+    <section id="recent-additions">
+      <h2><span class="num">11</span>Recent additions</h2>
+      <p class="lede">Four things added after the initial build, in response to review feedback: a reviewable
+        CRUD gap in Premathilaka's module, in-app notifications, an optional AI recommendation path, and a real
+        gap in playlist management against UC-03's own spec.</p>
+
+      <h3>PBI-04 Song Reviews + REVIEW_MANAGER role</h3>
+      <p>The recommendation/analytics module was read-only — no Create/Update/Delete of its own to demonstrate.
+        Added a full review-and-rating system: listeners create/edit/delete their own review of a song
+        (<code class="mono">review/</code> package), and a new <code class="mono">REVIEW_MANAGER</code> role
+        approves/rejects/removes any review and reads aggregate insights (average rating, top-rated songs,
+        pending/approved/rejected counts). New reviews and listener edits both land as <code>PENDING</code> until
+        re-approved. Full breakdown — CRUD matrix, lifecycle diagram, code walkthroughs, RBAC, the bug found in
+        testing, and a live demo script — is in the companion <b>Review-CRUD-Report.pdf</b> in this same package.</p>
+      <div class="callout warn">
+        <p><b>Bug found in testing:</b> a duplicate review submission threw an uncaught exception straight to a
+          500 error page. Fixed by catching <code class="mono">ReviewException</code> in the controller and
+          carrying the message across the redirect with <code>RedirectAttributes</code> — the song page now shows
+          "You already reviewed this track..." instead of a stack trace.</p>
+      </div>
+
+      <h3>In-app notifications</h3>
+      <p>A bell icon in the sidebar (unread badge, dropdown, full <code class="mono">/notifications</code> page)
+        backed by a new <code class="mono">Notification</code> entity. It's the in-app counterpart to the existing
+        <code class="mono">EmailService</code> — every place that already emails a user about something now also
+        drops a matching in-app notification, via <code class="mono">NotificationService.notify(...)</code>:
+        account suspend/reactivate, artist verification decisions, review approve/reject, and content review
+        decisions (approve/changes-requested/reject/copyright-removal). A
+        <code class="mono">@ControllerAdvice</code> (<code>NotificationModelAdvice</code>) injects the unread
+        count and recent list into every authenticated page's model automatically, so no existing controller had
+        to be touched to make the bell appear.</p>
+      <div class="callout warn">
+        <p><b>Bug found in testing:</b> the table failed to create on startup with a silent schema-migration
+          warning. Cause: <code class="mono">read</code> is a reserved keyword in MariaDB/MySQL, and the boolean
+          field was mapped to a column of the same name with no override, breaking the
+          <code class="mono">CREATE TABLE</code> statement's SQL syntax. Fixed with
+          <code class="mono">@Column(name = "is_read")</code> — the Java field and
+          <code class="mono">isRead()</code> getter stay the same, only the column name changes. Worth knowing if
+          your own report touches ORM pitfalls: a column name that's valid Java is not automatically valid SQL.</p>
+      </div>
+
+      <h3>AI-powered recommendations (optional)</h3>
+      <p>The recommendation engine's A1 flow (new listener, no history → trending fallback) and main flow
+        (tag-overlap ranking) both still work exactly as before — that heuristic remains the default. A second,
+        optional path (<code class="mono">AiRecommendationService</code>) hands Claude the listener's recent play
+        history plus the full candidate catalog (titles, artists, tags, language — no audio, no unnecessary PII)
+        and asks it to pick up to 10 tracks with a one-line reason each. Controlled by one property:</p>
+      <pre><code>harmonyx.recommendations.mode=heuristic   <span class="tok-com"># default - unchanged behaviour</span>
+harmonyx.recommendations.mode=ai          <span class="tok-com"># needs harmonyx.ai.api-key too</span></code></pre>
+      <p><code class="mono">RecommendationService.personalizedRecommendations()</code> is the orchestration point:
+        it only attempts the AI path when mode is <code>ai</code> <i>and</i> a key is configured, and wraps the
+        call in a try/catch — any failure (missing key, network timeout, malformed JSON back from the model) is
+        logged and falls back to the heuristic, so turning this on can never break the page for a listener. The
+        page shows an "✨ AI-powered" badge only when the AI path actually produced results.</p>
+
+      <h3>Playlist editing</h3>
+      <p>UC-03's own main success flow (step 10) specifies "the listener updates the name, description, or
+        public/private setting" — that step was never implemented. <code class="mono">PlaylistService.update()</code>
+        plus a <code class="mono">POST /playlists/{id}/edit</code> endpoint and an edit modal on the playlist detail
+        page close that gap. Same ownership check as every other playlist mutation
+        (<code class="mono">ownedPlaylist()</code> — E2 in the use case's exception flows).</p>
+    </section>
+
+    <section id="further-additions">
+      <h2><span class="num">12</span>Further additions</h2>
+      <p class="lede">A second round of changes, all requested after the initial build/review pass: full
+        edit/delete on an artist's own tracks, a self-service path into PBI-05 (artist verification) from
+        registration itself, a login-time notification popup, real outbound email, and a button/navigation
+        polish pass.</p>
+
+      <h3>Track editing &amp; deletion (artist upload management)</h3>
+      <p>The artist upload flow only had Create (upload) and Read (dashboard listing) — no Update or Delete.
+        Added both: <code class="mono">GET/POST /artist/songs/{id}/edit</code> re-opens a pre-filled form
+        (audio/cover files are optional to replace — "leave blank to keep current") and, matching the review
+        system's own re-review pattern, saving resets the track's status back to
+        <code class="mono">PENDING_APPROVAL</code>. <code class="mono">POST /artist/songs/{id}/delete</code>
+        removes it everywhere it's referenced before the row itself goes: any listener's playlists
+        (<code class="mono">PlaylistRepository.findBySongsContaining</code>), its reviews, its play-history
+        rows, then the audio/cover files on disk.</p>
+      <div class="callout warn">
+        <p><b>Bug found in testing:</b> ownership wasn't checked independently of role — any
+          <code class="mono">ARTIST</code> could edit or delete another artist's track just by guessing the
+          URL's id. Fixed with a <code class="mono">requireOwnedSong()</code> check in
+          <code class="mono">ArtistService</code>. That check (and the pre-existing "song not found" case)
+          had no exception handler at all, so hitting it showed a raw 500 stack-trace page instead of a
+          message — added a <code class="mono">@ControllerAdvice</code> for <code class="mono">CatalogException</code>
+          that renders a proper "not found" page, which quietly fixed the same gap on the public song/artist
+          pages too.</p>
+      </div>
+
+      <h3>Artist opt-in at registration (PBI-05 self-service entry point)</h3>
+      <p>Previously there was no UI path for a listener to ever become an artist — <code class="mono">/artist/**</code>
+        required the <code class="mono">ARTIST</code> role, and nothing in the app could grant it except an
+        admin manually editing a user's role. <code class="mono">/register</code> now has a checkbox,
+        "I'd also like to register as an independent artist," which reveals three required fields — stage
+        name, portfolio link, contact number — and opens a PBI-05 verification request
+        (<code class="mono">ArtistProfile</code>, status <code class="mono">PENDING</code>) alongside the
+        account. The person stays a <code class="mono">LISTENER</code> with full access while it's pending;
+        the role only flips to <code class="mono">ARTIST</code> at the moment an admin approves the request
+        from the existing <code class="mono">/admin/artist-verifications</code> page (PBI-10), which now also
+        shows the portfolio link and contact number.</p>
+      <div class="callout warn">
+        <p><b>Gap found while building this:</b> <code class="mono">ArtistVerificationController.approve()</code>
+          only ever flipped <code class="mono">verificationStatus</code> to <code class="mono">VERIFIED</code> —
+          it never granted the <code class="mono">ARTIST</code> role itself, so even an admin-approved request
+          didn't actually unlock <code class="mono">/artist/**</code>. Fixed by setting the role at the same
+          point the profile is verified.</p>
+      </div>
+
+      <h3>Login notification popup</h3>
+      <p>A Bootstrap toast on <code class="mono">/account/dashboard</code> (where every login redirects) that
+        auto-shows when <code class="mono">unreadNotifications &gt; 0</code> — reusing the same count the
+        notification bell already gets from <code class="mono">NotificationModelAdvice</code>, so no new
+        backend work was needed to drive it.</p>
+
+      <h3>Real outbound email</h3>
+      <p><code class="mono">harmonyx.mail.mode</code> went from <code class="mono">log</code> (prints
+        verification/reset links to the server log — how the app has run so far) to
+        <code class="mono">smtp</code> in production, via an <code class="mono">EnvironmentFile</code> on the
+        systemd unit so credentials never touch the source tree, git, or this package. The default in
+        <code class="mono">application.properties</code> is still <code class="mono">log</code>, so building
+        this project fresh with no credentials configured works exactly as before.</p>
+      <div class="callout warn">
+        <p><b>Bug found in testing:</b> the mail host is shared cPanel hosting — its TLS certificate is
+          issued for the hosting box's own hostname, not for the project's <code class="mono">mail.*</code>
+          subdomain, so <code class="mono">STARTTLS</code> failed with a certificate hostname mismatch.
+          Fixed by connecting to the certificate's real hostname while keeping the mailbox login identity
+          unchanged — a good one to know if your own deployment's outbound mail ever fails with
+          <code class="mono">SSLHandshakeException: No subject alternative DNS name matching...</code>, since
+          it's rarely the credentials that are wrong. Also found <code class="mono">SimpleMailMessage</code>
+          was never given a From address at all; fixed alongside it.</p>
+      </div>
+
+      <h3>UI polish — buttons &amp; navigation</h3>
+      <p>Added hover/press/focus transitions across buttons and nav links, gave the sidebar's active link a
+        left accent bar instead of just a background tint, and restyled the navbar's dropdown menus to use
+        the app's own card colour instead of Bootstrap's generic dark grey.</p>
+      <div class="callout warn">
+        <p><b>Bug found while polishing:</b> <code class="mono">harmonyx.css</code> loads after Bootstrap's
+          own stylesheet, and <code class="mono">.btn-hx-primary</code>/<code class="mono">.btn-hx-outline</code>
+          set an unconditional <code class="mono">padding</code> at the same CSS specificity as Bootstrap's
+          <code class="mono">.btn-sm</code> — so every "small" custom button in the app (Edit, Approve, and
+          every other compact table action) had been rendering at full size the whole time, regardless of the
+          <code class="mono">btn-sm</code> class being present. Fixed with an explicit
+          <code class="mono">.btn-hx-primary.btn-sm</code> override.</p>
+      </div>
+    </section>
+
+    <section id="reskin">
+      <h2><span class="num">13</span>UI design system refresh</h2>
+      <p class="lede">A full visual reskin requested against a reference design produced in Google's Stitch
+        (an AI UI-design tool) — new colour palette and typography across every page, scoped explicitly to
+        <i>visual design only</i>: nothing in the reference that implied a new feature (OAuth login providers,
+        "Spatial Audio", a legal subpoena-export screen, fabricated enterprise stats) was built.</p>
+
+      <h3>What actually changed</h3>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Token</th><th>Before</th><th>After</th></tr></thead>
+          <tbody>
+            <tr><td>Accent gradient</td><td class="mono">#8b5cf6 → #ec4899 (violet → pink)</td><td class="mono">#22d3ee → #8b5cf6 (cyan → violet)</td></tr>
+            <tr><td>Headings font</td><td class="mono">Sora</td><td class="mono">Outfit</td></tr>
+            <tr><td>Body font</td><td class="mono">Inter</td><td class="mono">Hanken Grotesk</td></tr>
+            <tr><td>Button shape</td><td>Rounded-rect (<span class="mono">--hx-radius-sm</span>)</td><td>Full pill (<span class="mono">border-radius: 99px</span>)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>All of it lives behind the same <code class="mono">--hx-*</code> custom properties and shared component
+        classes (<code class="mono">.btn-hx-primary</code>, <code class="mono">.hx-card</code>,
+        <code class="mono">.hx-badge-*</code>, <code class="mono">.hx-side-link</code>...) already established
+        early in the build — changing the token values in one file,
+        <code class="mono">static/css/harmonyx.css</code>, re-themes all 45 templates at once. That's the payoff
+        of having built a small design system instead of styling each page ad hoc.</p>
+
+      <div class="callout warn">
+        <p><b>Bug found in testing — icon webfont silently failing:</b> the reference design uses Google's
+          Material Symbols, a variable icon webfont. The first implementation pass adopted it directly, and
+          testing (rendering actual pages headlessly, not just reading the code) caught it failing to load in
+          time - instead of icons, the page showed the raw ligature text (<code class="mono">LOCAL_FIRE_DEPARTMENT</code>,
+          <code class="mono">GRAPHIC_EQ</code> overlapping the logo). A variable webfont failing to apply in
+          time is a real risk in any browser on a slow connection, not just the test tool - exactly the
+          "buttons/icons not visible" failure class this reskin was meant to fix, so shipping it would have
+          reintroduced the original complaint instead of fixing it. <b>Fixed</b> by reverting every icon back to
+          inline SVG (<code class="mono">&lt;svg&gt;...&lt;/svg&gt;</code> embedded directly in each template) -
+          zero font-loading dependency, which is what the app already used successfully before this reskin.
+          Re-verified by re-rendering the same pages and confirming the icons now show correctly.</p>
+      </div>
+
+      <h3>How it was verified</h3>
+      <p>Visually, not just by reading code - <code class="mono">wkhtmltoimage</code> rendered actual pages to
+        PNG (login, register, public home, browse, the authenticated sidebar shell, a song detail page) so the
+        result could be inspected the same way a person looking at the site would see it, which is what caught
+        the icon bug above in the first place.</p>
+    </section>
+
+    <section id="glossary">
+      <h2><span class="num">14</span>Glossary</h2>
+      <div class="tbl-wrap">
+        <table>
+          <tbody>
+            <tr><td class="mono">PBI</td><td>Product Backlog Item — one line of the product backlog (e.g. PBI-01)</td></tr>
+            <tr><td class="mono">UC</td><td>Use Case — a fully-specified user/system interaction (e.g. UC-01), one per team member</td></tr>
+            <tr><td class="mono">RBAC</td><td>Role-Based Access Control — permissions derived from a user's <code>Role</code>, not per-user</td></tr>
+            <tr><td class="mono">JPA / Hibernate</td><td>Java Persistence API — maps Java classes to database tables; Hibernate is the implementation used here</td></tr>
+            <tr><td class="mono">CSRF</td><td>Cross-Site Request Forgery — an attack this app is protected against via Spring Security's per-session tokens</td></tr>
+            <tr><td class="mono">BCrypt</td><td>A one-way password hashing algorithm; the app never stores or compares plain-text passwords</td></tr>
+            <tr><td class="mono">Bean</td><td>An object Spring creates and manages for you (e.g. <code>PasswordEncoder</code>), instead of your code calling <code>new</code></td></tr>
+            <tr><td class="mono">Thymeleaf fragment</td><td>A reusable chunk of HTML (e.g. the sidebar) included into multiple pages with <code>th:replace</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <p class="back-top"><a href="#overview">↑ Back to top</a></p>
+
+  </main>
+</div>
+</body>
+</html>

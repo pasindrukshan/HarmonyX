@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Verify account')}"></head>
+<body>
+<nav th:replace="~{fragments/navbar :: navbar}"></nav>
+<div class="container">
+    <div class="hx-card hx-auth-card text-center">
+        <div th:if="${success}">
+            <div class="fs-1 mb-2">✅</div>
+            <h3>Account verified</h3>
+            <p class="text-white-50">Your listener account is active. You can log in now.</p>
+            <a href="/login" class="btn btn-hx-primary w-100">Log in</a>
+        </div>
+        <div th:if="${expired}">
+            <div class="fs-1 mb-2">⏰</div>
+            <h3>Link expired</h3>
+            <p class="text-white-50">That verification link is no longer valid. Request a new one below.</p>
+            <form th:action="@{/resend-verification}" method="post">
+                <input type="email" name="email" class="form-control mb-2" placeholder="Your email" required/>
+                <button type="submit" class="btn btn-hx-primary w-100">Send new link</button>
+            </form>
+        </div>
+        <div th:if="${error}">
+            <div class="fs-1 mb-2">⚠️</div>
+            <h3>Invalid link</h3>
+            <p class="text-white-50" th:text="${error}"></p>
+            <a href="/register" class="btn btn-hx-outline w-100">Back to registration</a>
+        </div>
+    </div>
+</div>
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

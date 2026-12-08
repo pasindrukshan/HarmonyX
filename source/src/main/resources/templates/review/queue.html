@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Review Queue')}"></head>
+<body>
+<div class="hx-shell">
+    <div th:replace="~{fragments/sidebar :: sidebar('reviews-queue')}"></div>
+    <div class="hx-main">
+    <h3 class="mb-4">Pending Reviews <span class="small text-white-50">— PBI-04</span></h3>
+    <div class="row g-3">
+        <div class="col-md-6" th:each="r : ${reviews}">
+            <div class="hx-card">
+                <div class="d-flex justify-content-between align-items-start mb-1">
+                    <h6 class="mb-0" th:text="${r.song.title}">Song</h6>
+                    <span style="color:#f59e0b;" th:text="${'★'.repeat(r.rating)} + ${'☆'.repeat(5 - r.rating)}"></span>
+                </div>
+                <p class="text-white-50 small mb-2" th:text="'by ' + ${r.reviewer.fullName} + ' · ' + ${r.song.artist.stageName}">meta</p>
+                <p th:if="${r.comment}" th:text="${r.comment}" class="mb-3">Comment</p>
+
+                <div class="d-flex gap-2 flex-wrap">
+                    <form th:action="@{'/reviews/' + ${r.id} + '/approve'}" method="post">
+                        <button class="btn btn-hx-primary btn-sm">Approve</button>
+                    </form>
+                    <button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" th:attr="data-bs-target='#reject' + ${r.id}">Reject</button>
+                </div>
+
+                <div class="modal fade" th:id="'reject' + ${r.id}" tabindex="-1">
+                    <div class="modal-dialog modal-dialog-centered"><div class="modal-content p-2 text-start">
+                        <div class="modal-header border-0"><h6 class="modal-title">Reject review</h6></div>
+                        <form th:action="@{'/reviews/' + ${r.id} + '/reject'}" method="post">
+                            <div class="modal-body"><input type="text" name="note" class="form-control" placeholder="Reason (optional)"/></div>
+                            <div class="modal-footer border-0"><button class="btn btn-sm btn-danger">Reject</button></div>
+                        </form>
+                    </div></div>
+                </div>
+            </div>
+        </div>
+        <p th:if="${#lists.isEmpty(reviews)}" class="text-white-50">Nothing pending — you're all caught up.</p>
+    </div>
+    </div>
+</div>
+<div th:replace="~{fragments/footer :: scripts}"></div>
+</body>
+</html>

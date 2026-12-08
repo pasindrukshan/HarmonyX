@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Home')}"></head>
+<body>
+<nav th:replace="~{fragments/navbar :: navbar}"></nav>
+
+<div class="container py-4">
+
+    <div th:if="${accountDeleted}" class="alert alert-hx-success mb-4">
+        Your account has been deleted. Thanks for trying HarmonyX.
+    </div>
+
+    <section class="hx-hero">
+        <div class="d-flex flex-column flex-lg-row align-items-lg-center gap-5">
+            <div style="flex:1 1 520px;max-width:560px;">
+                <span class="hx-pill mb-4 d-inline-flex">
+                    <span class="dot"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7z"/></svg></span>
+                    Intelligent recommendations, tuned to you
+                </span>
+                <h1 style="font-size:3.4rem;line-height:1.05;font-weight:700;" class="mb-3">
+                    Music that actually<br/>
+                    <span style="background:var(--hx-accent-gradient);-webkit-background-clip:text;background-clip:text;color:transparent;">gets you.</span>
+                </h1>
+                <p class="text-white-50 fs-5 mb-4">
+                    HarmonyX pairs independent artists with listeners through search, curated playlists,
+                    and a recommendation engine that learns what you love.
+                </p>
+                <div class="d-flex gap-2 mb-4">
+                    <a href="/register" class="btn btn-hx-primary btn-lg">Get started free</a>
+                    <a href="/browse" class="btn btn-hx-outline btn-lg">Browse as guest</a>
+                </div>
+                <div class="d-flex gap-4 flex-wrap">
+                    <div class="hx-stat-chip"><b th:text="${totalArtists != null ? totalArtists : 0} + '+'">0+</b><span>independent artists</span></div>
+                    <div class="hx-stat-chip"><b th:text="${totalSongs != null ? totalSongs : 0} + '+'">0+</b><span>tracks in the catalogue</span></div>
+                    <div class="hx-stat-chip"><b>Free</b><span>forever for listeners</span></div>
+                </div>
+            </div>
+
+            <div style="flex:1 1 320px;max-width:340px;position:relative;height:320px;" class="d-none d-lg-block mx-auto">
+                <div style="position:absolute;right:24px;top:24px;width:260px;height:260px;border-radius:24px;background:var(--hx-card-2);border:1px solid var(--hx-border);transform:rotate(8deg);box-shadow:var(--hx-shadow);"></div>
+                <div style="position:absolute;right:0;top:6px;width:260px;height:260px;border-radius:24px;background:var(--hx-bg-elevated);border:1px solid var(--hx-border);transform:rotate(-5deg);box-shadow:var(--hx-shadow);"></div>
+                <div th:if="${trending != null and !#lists.isEmpty(trending)}" th:with="top=${trending[0]}"
+                     style="position:absolute;right:12px;top:24px;width:280px;border-radius:22px;background:var(--hx-card);border:1px solid var(--hx-border-strong);box-shadow:var(--hx-shadow);padding:18px;">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span style="font-size:11px;font-weight:700;color:var(--hx-text-muted);text-transform:uppercase;letter-spacing:.06em;">Trending pick</span>
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--hx-text-muted)" stroke-width="2" stroke-linecap="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 1 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg>
+                    </div>
+                    <div class="hx-song-cover" style="height:190px;margin-bottom:14px;">
+                        <img th:if="${top.coverImageUrl}" th:src="${top.coverImageUrl}" alt=""/>
+                        <span th:unless="${top.coverImageUrl}" style="position:relative;z-index:1;width:44px;height:44px;border-radius:99px;background:rgba(15,16,32,.55);display:flex;align-items:center;justify-content:center;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg>
+                        </span>
+                    </div>
+                    <div style="font-weight:700;font-size:15px;" th:text="${top.title}">Title</div>
+                    <div style="color:var(--hx-text-faint);font-size:12px;margin-top:2px;" th:text="${top.artist.stageName}">Artist</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="mb-0"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="none" class="me-1" style="display:inline-block;vertical-align:-3px;"><path d="M12 2c1.2 3 .3 4.2-.8 5.6C9.8 9.3 8.5 11 8.5 13.5a3.5 3.5 0 0 0 7 0c0-1-.3-1.8-.8-2.5.6 1.6-.2 2.8-1.2 2.8a1.5 1.5 0 0 1-1.5-1.5c0-1.3 1.3-2 1.3-4.3C13.3 5.5 12.5 3.5 12 2z"/></svg> Trending now</h4>
+        <a href="/browse" class="small">See all &rarr;</a>
+    </div>
+    <div class="row g-3 mb-5">
+        <div class="col-6 col-md-3" th:each="song : ${trending}">
+            <div class="hx-song-tile hx-hover hx-card">
+                <div class="hx-song-cover">
+                    <img th:if="${song.coverImageUrl}" th:src="${song.coverImageUrl}" alt=""/>
+                    <span th:unless="${song.coverImageUrl}">🎵</span>
+                </div>
+                <div class="fw-semibold text-truncate" th:text="${song.title}">Title</div>
+                <div class="small text-white-50 text-truncate" th:text="${song.artist.stageName}">Artist</div>
+                <a th:href="@{'/songs/' + ${song.id}}" class="stretched-link"></a>
+            </div>
+        </div>
+        <p th:if="${#lists.isEmpty(trending)}" class="text-white-50">No approved songs yet &mdash; check back soon.</p>
+    </div>
+</div>
+
+<div th:replace="~{fragments/premium-modal :: modal}"></div>
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script th:inline="javascript" th:if="${premiumRequired}">
+    document.addEventListener('DOMContentLoaded', function () {
+        new bootstrap.Modal(document.getElementById('premiumModal')).show();
+    });
+</script>
+</body>
+</html>

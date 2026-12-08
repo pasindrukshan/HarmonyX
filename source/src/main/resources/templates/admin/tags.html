@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Genre & Mood Tags')}"></head>
+<body>
+<div class="hx-shell">
+    <div th:replace="~{fragments/sidebar :: sidebar('admin-tags')}"></div>
+    <div class="hx-main">
+    <h3 class="mb-4">Genre &amp; Mood Tags <span class="small text-white-50">— PBI-16</span></h3>
+    <div class="row g-3">
+        <div class="col-md-4">
+            <div class="hx-card">
+                <h6 class="mb-3">Add tag</h6>
+                <form th:action="@{/admin/tags}" method="post">
+                    <div class="mb-2">
+                        <input type="text" name="name" class="form-control" placeholder="e.g. Acoustic" required/>
+                    </div>
+                    <div class="mb-2">
+                        <select name="type" class="form-select">
+                            <option th:each="t : ${types}" th:value="${t}" th:text="${t}"></option>
+                        </select>
+                    </div>
+                    <button class="btn btn-hx-primary w-100">Add</button>
+                </form>
+            </div>
+        </div>
+        <div class="col-md-8">
+            <div class="hx-card">
+                <table class="table hx-table align-middle mb-0">
+                    <thead><tr><th>Name</th><th>Type</th><th class="text-end">Actions</th></tr></thead>
+                    <tbody>
+                    <tr th:each="t : ${tags}">
+                        <td th:text="${t.name}">name</td>
+                        <td><span class="hx-badge hx-badge-role" th:text="${t.type}"></span></td>
+                        <td class="text-end">
+                            <form th:action="@{'/admin/tags/' + ${t.id} + '/delete'}" method="post" class="d-inline">
+                                <button class="btn btn-sm btn-outline-danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    </div>
+</div>
+<div th:replace="~{fragments/footer :: scripts}"></div>
+</body>
+</html>

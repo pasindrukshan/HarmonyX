@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('User Management')}"></head>
+<body>
+<div class="hx-shell">
+    <div th:replace="~{fragments/sidebar :: sidebar('admin-users')}"></div>
+    <div class="hx-main">
+    <h3 class="mb-4">User Management <span class="small text-white-50">— PBI-09</span></h3>
+    <div class="hx-card">
+        <div class="table-responsive">
+        <table class="table hx-table align-middle mb-0">
+            <thead>
+            <tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th class="text-end">Actions</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="u : ${users}">
+                <td th:text="${u.fullName}">Name</td>
+                <td th:text="${u.email}">email</td>
+                <td>
+                    <form th:action="@{'/admin/users/' + ${u.id} + '/role'}" method="post" class="d-flex gap-1">
+                        <select name="role" class="form-select form-select-sm" style="width:auto">
+                            <option th:each="r : ${roles}" th:value="${r}" th:text="${r}" th:selected="${r == u.role}"></option>
+                        </select>
+                        <button class="btn btn-sm btn-hx-outline">Set</button>
+                    </form>
+                </td>
+                <td>
+                    <span class="hx-badge" th:classappend="'hx-badge-' + ${#strings.toLowerCase(u.status)}" th:text="${u.status}"></span>
+                </td>
+                <td class="text-end">
+                    <form th:if="${u.status.name() == 'SUSPENDED'}" th:action="@{'/admin/users/' + ${u.id} + '/reactivate'}" method="post" class="d-inline">
+                        <button class="btn btn-sm btn-hx-outline">Reactivate</button>
+                    </form>
+                    <button th:if="${u.status.name() != 'SUSPENDED'}" type="button" class="btn btn-sm btn-hx-outline"
+                            data-bs-toggle="modal" th:attr="data-bs-target='#suspend' + ${u.id}">Suspend</button>
+                    <form th:action="@{'/admin/users/' + ${u.id} + '/delete'}" method="post" class="d-inline"
+                          onsubmit="return confirm('Delete this user permanently?');">
+                        <button class="btn btn-sm btn-outline-danger">Delete</button>
+                    </form>
+
+                    <div class="modal fade" th:id="'suspend' + ${u.id}" tabindex="-1">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content p-2 text-start">
+                                <div class="modal-header border-0"><h6 class="modal-title">Suspend account</h6></div>
+                                <form th:action="@{'/admin/users/' + ${u.id} + '/suspend'}" method="post">
+                                    <div class="modal-body">
+                                        <label class="form-label">Reason</label>
+                                        <input type="text" name="reason" class="form-control" required/>
+                                    </div>
+                                    <div class="modal-footer border-0">
+                                        <button type="submit" class="btn btn-sm btn-danger">Suspend</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+        </div>
+    </div>
+    </div>
+</div>
+<div th:replace="~{fragments/footer :: scripts}"></div>
+</body>
+</html>

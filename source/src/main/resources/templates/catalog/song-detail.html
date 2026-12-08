@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(${song.title})}"></head>
+<body xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<nav th:replace="~{fragments/navbar :: navbar}"></nav>
+<div class="container py-4">
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="hx-song-cover" style="aspect-ratio:1/1;">
+                <img th:if="${song.coverImageUrl}" th:src="${song.coverImageUrl}" alt=""/>
+                <span th:unless="${song.coverImageUrl}" style="font-size:4rem;">🎵</span>
+            </div>
+        </div>
+        <div class="col-md-8">
+            <h2 th:text="${song.title}">Title</h2>
+            <p class="text-white-50">
+                <a th:href="@{'/artists/public/' + ${song.artist.id}}" th:text="${song.artist.stageName}">Artist</a>
+                &middot; <span th:text="${song.language}">Language</span>
+            </p>
+            <div class="mb-3">
+                <span class="hx-badge hx-badge-role me-1" th:each="tag : ${song.tags}" th:text="${tag.name}"></span>
+            </div>
+
+            <div th:if="${song.audioFileUrl}" class="hx-player mb-3">
+                <audio id="song-audio" preload="metadata" th:src="${song.audioFileUrl}"></audio>
+                <button type="button" id="hx-play" class="hx-play-btn" aria-label="Play / Pause">
+                    <svg id="hx-icon-play" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                    <svg id="hx-icon-pause" style="display:none" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+                </button>
+                <span id="hx-cur" class="hx-time">0:00</span>
+                <input type="range" id="hx-seek" class="hx-range hx-seek" min="0" max="100" step="0.1" value="0" aria-label="Seek">
+                <span id="hx-dur" class="hx-time">0:00</span>
+                <input type="range" id="hx-vol" class="hx-range hx-vol" min="0" max="1" step="0.01" value="1" aria-label="Volume">
+            </div>
+            <p th:unless="${song.audioFileUrl}" class="text-white-50">No audio file uploaded.</p>
+
+            <div sec:authorize="hasRole('LISTENER')">
+                <form th:action="@{'/recommendations/play/' + ${song.id}}" method="post" class="d-inline">
+                    <button class="btn btn-hx-primary btn-sm"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="none" class="me-1"><path d="M8 5v14l11-7z"/></svg> Play (counts toward recommendations)</button>
+                </form>
+            </div>
+            <div sec:authorize="!isAuthenticated()" class="alert alert-hx-error mt-3 py-2" style="max-width:420px;">
+                <a href="/register">Create a free account</a> to save this to a playlist and get personalized recommendations.
+            </div>
+
+            <div th:if="${song.lyrics}" class="mt-4">
+                <h6>Lyrics</h6>
+                <div id="lyrics-box" class="hx-lyrics" th:attr="data-lrc=${song.lyrics}"></div>
+            </div>
+        </div>
+    </div>
+
+    <hr class="my-4" style="border-color:var(--hx-border);"/>
+
+    <div class="row g-4">
+        <div class="col-md-8">
+            <h5 class="mb-3">Reviews <span class="text-white-50 small" th:text="'(' + ${#lists.size(reviews)} + ')'"></span></h5>
+            <div th:if="${reviewError}" class="alert alert-hx-error py-2" th:text="${reviewError}"></div>
+
+            <div th:each="r : ${reviews}" class="hx-card mb-3">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <span th:text="${'★'.repeat(r.rating)} + ${'☆'.repeat(5 - r.rating)}" style="color:#f59e0b;letter-spacing:1px;"></span>
+                        <span class="text-white-50 small ms-2" th:text="${r.reviewer.fullName}">Reviewer</span>
+                    </div>
+                </div>
+                <p class="mb-0 mt-2" th:if="${r.comment}" th:text="${r.comment}">Comment</p>
+            </div>
+            <p th:if="${#lists.isEmpty(reviews)}" class="text-white-50">No approved reviews yet.</p>
+        </div>
+
+        <div class="col-md-4" sec:authorize="hasRole('LISTENER')">
+            <div class="hx-card" th:if="${myReview == null}">
+                <h6 class="mb-3">Leave a review</h6>
+                <form th:action="@{'/songs/' + ${song.id} + '/reviews'}" method="post">
+                    <div class="mb-2">
+                        <label class="form-label">Rating</label>
+                        <select name="rating" class="form-select form-select-sm" required>
+                            <option value="5">★★★★★</option>
+                            <option value="4">★★★★☆</option>
+                            <option value="3" selected>★★★☆☆</option>
+                            <option value="2">★★☆☆☆</option>
+                            <option value="1">★☆☆☆☆</option>
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Comment (optional)</label>
+                        <textarea name="comment" class="form-control form-control-sm" rows="3"></textarea>
+                    </div>
+                    <button class="btn btn-hx-primary btn-sm w-100">Submit for approval</button>
+                </form>
+            </div>
+
+            <div class="hx-card" th:if="${myReview != null}">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h6 class="mb-0">Your review</h6>
+                    <span class="hx-badge" th:classappend="'hx-badge-' + ${#strings.toLowerCase(myReview.status)}" th:text="${myReview.status}"></span>
+                </div>
+                <form th:action="@{'/songs/' + ${song.id} + '/reviews/' + ${myReview.id} + '/edit'}" method="post">
+                    <div class="mb-2">
+                        <select name="rating" class="form-select form-select-sm" required>
+                            <option th:each="i : ${#numbers.sequence(5,1)}" th:value="${i}" th:selected="${i == myReview.rating}"
+                                    th:text="${'★'.repeat(i)} + ${'☆'.repeat(5 - i)}"></option>
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <textarea name="comment" class="form-control form-control-sm" rows="3" th:text="${myReview.comment}"></textarea>
+                    </div>
+                    <button class="btn btn-hx-outline btn-sm w-100">Update</button>
+                </form>
+                <form th:action="@{'/songs/' + ${song.id} + '/reviews/' + ${myReview.id} + '/delete'}" method="post" class="mt-2">
+                    <button class="btn btn-outline-danger btn-sm w-100">Delete my review</button>
+                </form>
+                <p class="text-white-50 small mt-2 mb-0" th:if="${myReview.status.name() == 'PENDING'}">Waiting on Review Manager approval.</p>
+                <p class="text-white-50 small mt-2 mb-0" th:if="${myReview.status.name() == 'REJECTED' and myReview.moderatorNote}" th:text="'Note: ' + ${myReview.moderatorNote}"></p>
+            </div>
+        </div>
+    </div>
+</div>
+<div th:replace="~{fragments/footer :: footer}"></div>
+<script th:src="@{/js/lyrics.js}"></script>
+<script th:src="@{/js/player.js}"></script>
+</body>
+</html>
